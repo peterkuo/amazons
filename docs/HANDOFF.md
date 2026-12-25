@@ -35,10 +35,12 @@
   - **README**：補齊 Add to Home Screen（Safari / Chrome）、線上連線限制與 GoatCounter 隱私統計說明。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 發布流程中執行登記與同步（結果見收尾更新與最終回報）。
+- **Local 測試清單（`webapp-kit/webApps.html`）**：已登記於 `catalog.local`（`"amazons": "亞馬遜棋"`），並於 2026-12-25 執行 `node tools/catalog.mjs --refresh` 完成更新（本機 `v001`；`live` 欄因本機 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` 逾時而暫無法自動核對）。
+- **GitHub 公開目錄（`peterkuo/webApps`）**：已以 **`app44` / `summary44`**（`twoPlayer` 分類、無 `data-beta`、18 語系名稱與簡介、搜尋詞、雙語 SEO 介紹頁 `about/amazons/` 與 `about/zh-tw/amazons/`、SVG 卡片、`sitemap.xml`）正式收錄並發布 **`v110`**（listing commit `4c0ff82`、release commit `e2a02b5c03a1773ce1a140bf0683e0334f2f2522`，deployment ID `8833194573`）。
+- **R044 主站 Sitemap 索引同步（`pagesHome`）**：因本機 DNS 解析異常導致 `peterkuo.github.io` HTTP 逾時，`sitemap-sync.mjs` 記錄 `state: "pending"`（包含 `amazons` 與先前 5 項）；待網路恢復後於乾淨 `webApps` `main` 重跑 `node tools/publish.mjs` 即可續跑補齊而不重複升版。
 
 ## 本機預覽、測試、建置及發布指令
-- 本機預覽：`node tools/preview.mjs`（先前區網 `4220` 預覽伺服器已確認關閉）
+- 本機預覽：`node tools/preview.mjs`（先前區網 `4220` 預覽伺服器已確認關閉，port 監聽數 `0`）
 - 離線單檔：`node tools/offline.mjs`
 - 驗證套件：`node --test tools/verify.mjs tests/amazons.test.mjs`
 - 定向突變：`node tests/mutation.mjs`
@@ -47,19 +49,20 @@
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`https://github.com/peterkuo/amazons`（public）
-- 分支：`main`（GitHub Pages 來源：`main` / `/`）
+- 分支：`main`（GitHub Pages 來源：`main` / `/`、`https_enforced: true`）
 - 正式網址：`https://peterkuo.github.io/amazons/`
+- **`v001` 首次發布提交**：`6518d82ee2d2c54e83b6baa41091bc12a912317f`（GitHub Pages deployment ID `8833066950`，API 狀態 **`success`**，2026-12-25T00:25:45Z）
 - 統計：GoatCounter `https://taione.goatcounter.com/count`（固定路徑 `/amazons/`，不含網址參數與遊戲內容）
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter 程式已配置於 `site.js` 並通過 `verify.mjs` 隔離測試（正式站後台入帳待查）。
-- 子 Sitemap `https://peterkuo.github.io/amazons/sitemap.xml` 與 `robots.txt` 隨 `v001` 部署；待 `webApps` 新增收錄後由 R044 自動觸發 `pagesHome` 總索引更新。
+- 子 Sitemap `https://peterkuo.github.io/amazons/sitemap.xml` 與 `robots.txt` 隨 `v001` 部署；`webApps` R044 `sitemap-sync` 因上述本機 DNS 問題暫為 `pending`。
 
 ## 已測項目與結果、實機待測項目
 - 6 道品質驗收與 L1–L6 校準全數通過（詳見 `AUDIT_REPORT.md`）。
 - 補齊 R042、`sitemap.xml`、`robots.txt`、`README.md` 後重編 `offline.html`，`node --test tools/verify.mjs tests/amazons.test.mjs` **22/22 PASS**。
 - 雙視窗（`1280×800`、`390×844`）實機瀏覽器 E2E 全數通過（0 Console/Page Error、0px 溢出、QR `<svg>` 實機渲染 `166.29×166.29px`）。
-- 待測：正式站上線後之 P2P 跨網實機連線、iOS/Android 加入主畫面、GoatCounter 後台收件與 Google Search Console 收錄。
+- 待測／未於本機完成：正式站 HTTP 內容逐檔比對（本機 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` 逾時）、正式站 R044 主站 Sitemap 補同步、P2P 跨網實機連線、iOS/Android 加入主畫面、GoatCounter 後台收件與 Google Search Console 收錄。
 
 ## 已知限制與下一步
 - P2P 連線對戰依賴網際網路與 PeerJS Cloud 信令伺服器；離線單檔 `offline.html` 不包含 P2P 連線模組。
