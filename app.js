@@ -42,8 +42,9 @@ const AmazonsApp = (() => {
   let evalTimer = null;
   let aiTimer = null;
 
-  // Preferences
-  let prefs = {
+  // Preferences (persisted with schemaVersion)
+  const SCHEMA_VERSION = 1;
+  const DEFAULT_PREFS = {
     lang: 'auto',
     sound: true,
     hints: true,
@@ -51,6 +52,7 @@ const AmazonsApp = (() => {
     evalSpeed: 'deep',
     localAssist: 'off'
   };
+  let prefs = { ...DEFAULT_PREFS };
 
   // Setup mode state
   let setupBoard = null;
@@ -121,10 +123,12 @@ const AmazonsApp = (() => {
     const toast = $('appToast');
     if (!toast) return;
     toast.textContent = msg;
+    toast.classList.remove('is-visible');
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch { toast.hidden = false; }
     const rect = anchorEl ? anchorEl.getBoundingClientRect() : null;
     if (rect) {
+      toast.style.transform = '';
       const tw = toast.offsetWidth || 160;
       const left = Math.max(10, Math.min(window.innerWidth - tw - 10, rect.left + rect.width / 2 - tw / 2));
       const top = rect.bottom + 8 + 44 < window.innerHeight ? rect.bottom + 8 : Math.max(10, rect.top - 44);
@@ -135,11 +139,28 @@ const AmazonsApp = (() => {
       toast.style.top = '18px';
       toast.style.transform = 'translateX(-50%)';
     }
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
     clearTimeout(toast._timer);
+    clearTimeout(toast._hideTimer);
     toast._timer = setTimeout(() => {
-      try { toast.hidePopover(); } catch { toast.hidden = true; }
-      toast.style.transform = '';
-    }, 2200);
+      toast.classList.remove('is-visible');
+      toast._hideTimer = setTimeout(() => {
+        try { toast.hidePopover(); } catch { toast.hidden = true; }
+        toast.style.transform = '';
+      }, 180);
+    }, 1800);
+  }
+
+  function shareCurrentUrl(anchorEl) {
+    const url = buildShareUrl();
+    if (navigator.share && typeof navigator.share === 'function') {
+      navigator.share({ title: t('title'), text: t('title'), url }).catch(err => {
+        if (err && err.name === 'AbortError') return;
+        copyText(url, anchorEl);
+      });
+      return;
+    }
+    copyText(url, anchorEl);
   }
 
   function copyText(text, anchorEl) {
@@ -179,21 +200,37 @@ const AmazonsApp = (() => {
     } catch {}
   }
 
+  function sanitizePrefs(rawObj) {
+    const next = { ...DEFAULT_PREFS };
+    if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return next;
+    if (typeof rawObj.lang === 'string') next.lang = rawObj.lang;
+    if (typeof rawObj.sound === 'boolean') next.sound = rawObj.sound;
+    if (typeof rawObj.hints === 'boolean') next.hints = rawObj.hints;
+    if (rawObj.theme === 'sage' || rawObj.theme === 'paper') next.theme = rawObj.theme;
+    if (['fast', 'deep', 'ultra'].includes(rawObj.evalSpeed)) next.evalSpeed = rawObj.evalSpeed;
+    if (['off', 'both', 'white', 'black'].includes(rawObj.localAssist)) next.localAssist = rawObj.localAssist;
+    return next;
+  }
+
   function savePrefs() {
-    try { localStorage.setItem(C.PREFS_KEY, JSON.stringify(prefs)); } catch {}
+    try { localStorage.setItem(C.PREFS_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...prefs })); } catch {}
   }
 
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(C.PREFS_KEY);
-      if (raw) Object.assign(prefs, JSON.parse(raw));
-    } catch {}
+      if (!raw) return;
+      prefs = sanitizePrefs(JSON.parse(raw));
+    } catch {
+      prefs = { ...DEFAULT_PREFS };
+    }
   }
 
   function saveGameState() {
     if (mode !== 'solo' && mode !== 'local') return;
     try {
       const payload = {
+        schemaVersion: SCHEMA_VERSION,
         mode,
         humanSide,
         aiLevel,
@@ -208,12 +245,12 @@ const AmazonsApp = (() => {
       const raw = localStorage.getItem(C.STORAGE_KEY);
       if (!raw) return false;
       const data = JSON.parse(raw);
-      if (!data || !data.record) return false;
+      if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.record !== 'string') return false;
       const res = E.importText(data.record);
       if (!res.ok) return false;
       mode = data.mode === 'local' ? 'local' : 'solo';
       humanSide = data.humanSide === BLACK ? BLACK : WHITE;
-      aiLevel = Math.max(1, Math.min(6, Number(data.aiLevel) || 3));
+      aiLevel = Math.max(1, Math.min(6, Math.round(Number(data.aiLevel) || 3)));
       state = res.state;
       viewIndex = null;
       return true;
@@ -222,14 +259,44 @@ const AmazonsApp = (() => {
     }
   }
 
+  function showFatalNotice() {
+    const bar = $('fatalNotice');
+    if (!bar) return;
+    const msgEl = $('fatalNoticeText');
+    if (msgEl && typeof messages !== 'undefined' && messages[lang] && messages[lang].fatalErrorMsg) {
+      msgEl.textContent = t('fatalErrorMsg');
+    }
+    bar.hidden = false;
+  }
+
+  function resetAllSavedSettings() {
+    try { localStorage.removeItem(C.PREFS_KEY); } catch {}
+    try { localStorage.removeItem(C.STORAGE_KEY); } catch {}
+    prefs = { ...DEFAULT_PREFS };
+    state = E.createState({ size: 10, pieRule: false });
+    mode = 'solo';
+    viewIndex = null;
+    evalActive = false;
+    clearSelection();
+    clearEval();
+    location.replace(location.href);
+  }
+
   function getActiveState() {
     if (mode === 'study' && studyState) return studyState;
     if (viewIndex !== null) return E.stateAtPly(state, viewIndex);
     return state;
   }
 
+  function getCleanBaseUrl() {
+    if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || location.origin === 'null') {
+      return 'https://peterkuo.github.io/amazons/';
+    }
+    return location.origin + location.pathname;
+  }
+
   function buildShareUrl() {
-    const base = location.origin === 'null' ? 'https://peterkuo.github.io/amazons/' : (location.origin + location.pathname);
+    const base = getCleanBaseUrl();
     if (mode === 'online' && pvpSession) {
       return `${base}?room=${encodeURIComponent(pvpSession.roomCode)}`;
     }
@@ -238,11 +305,14 @@ const AmazonsApp = (() => {
       return `${base}#pos=${encodeURIComponent(E.encodePosition(tmp))}`;
     }
     const cur = getActiveState();
+    if (mode !== 'study' && cur.ply === 0 && !cur.pieRule && cur.size === C.DEFAULT_SIZE) {
+      return base;
+    }
     return `${base}#pos=${encodeURIComponent(E.encodePosition(cur))}`;
   }
 
   function buildSpectatorUrl() {
-    const base = location.origin === 'null' ? 'https://peterkuo.github.io/amazons/' : (location.origin + location.pathname);
+    const base = getCleanBaseUrl();
     if (pvpSession) return `${base}?room=${encodeURIComponent(pvpSession.roomCode)}&spectate=1`;
     return base;
   }
@@ -268,6 +338,10 @@ const AmazonsApp = (() => {
     for (const el of document.querySelectorAll('[data-aria]')) {
       const key = el.getAttribute('data-aria');
       if (key) el.setAttribute('aria-label', t(key));
+    }
+    for (const el of document.querySelectorAll('[data-title]')) {
+      const key = el.getAttribute('data-title');
+      if (key) el.setAttribute('title', t(key));
     }
 
     populateLevelSelect();
@@ -749,6 +823,7 @@ const AmazonsApp = (() => {
     if ($('cancelStepBtn')) $('cancelStepBtn').hidden = !(selectedFrom >= 0 && selectedTo >= 0);
     if ($('resumeAiBtn')) $('resumeAiBtn').hidden = !(mode === 'solo' && viewIndex !== null && cur.winner === 0);
     if ($('backToStudyBtn')) $('backToStudyBtn').hidden = !(studyReturnSnap && mode !== 'study');
+    if ($('shareResultBtn')) $('shareResultBtn').hidden = !(mode !== 'setup' && (cur.winner !== 0 || pvpResignedBy));
 
     // Eval detail bar
     const edb = $('evalDetailBar');
@@ -1218,6 +1293,13 @@ const AmazonsApp = (() => {
     return false;
   }
 
+  function openHelpDialog() {
+    $('soundToggle').checked = prefs.sound;
+    $('hintsToggle').checked = prefs.hints;
+    $('themeSelect').value = prefs.theme;
+    $('helpDialog').showModal();
+  }
+
   // ---- Wire Events ----
   function bindEvents() {
     $('language').addEventListener('change', e => {
@@ -1232,12 +1314,7 @@ const AmazonsApp = (() => {
       if (evalActive) runEvaluation();
     });
 
-    $('help').addEventListener('click', () => {
-      $('soundToggle').checked = prefs.sound;
-      $('hintsToggle').checked = prefs.hints;
-      $('themeSelect').value = prefs.theme;
-      $('helpDialog').showModal();
-    });
+    $('help').addEventListener('click', openHelpDialog);
 
     $('soundToggle').addEventListener('change', e => { prefs.sound = e.target.checked; savePrefs(); });
     $('hintsToggle').addEventListener('change', e => { prefs.hints = e.target.checked; savePrefs(); renderBoard(); });
@@ -1250,8 +1327,31 @@ const AmazonsApp = (() => {
       $('shareDialog').showModal();
     });
 
+    $('shareNativeBtn').addEventListener('click', e => shareCurrentUrl(e.currentTarget));
+    $('shareResultBtn').addEventListener('click', e => shareCurrentUrl(e.currentTarget));
     $('shareCopyLinkBtn').addEventListener('click', e => copyText(buildShareUrl(), e.currentTarget));
     $('shareCopyRecordBtn').addEventListener('click', e => copyText(E.exportRecord(getActiveState()), e.currentTarget));
+
+    if ($('fatalResetBtn')) $('fatalResetBtn').addEventListener('click', resetAllSavedSettings);
+    if ($('fatalReloadBtn')) $('fatalReloadBtn').addEventListener('click', () => location.replace(location.href));
+    if ($('fatalDismissBtn')) $('fatalDismissBtn').addEventListener('click', () => { $('fatalNotice').hidden = true; });
+
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
+      if (e.key === '?' && !typing && !anyDialogOpen) {
+        e.preventDefault();
+        openHelpDialog();
+        return;
+      }
+      if (e.key === 'Escape' && !anyDialogOpen && selectedFrom >= 0) {
+        clearSelection();
+        renderBoard();
+        renderStatus();
+      }
+    });
 
     $('pieSwapBtn').addEventListener('click', () => {
       if (canHumanInteract() && E.canPieSwap(getActiveState())) {
@@ -1423,6 +1523,7 @@ const AmazonsApp = (() => {
       setupTool = WHITE;
       clearSelection();
       clearEval();
+      evalActive = false;
       renderAll();
     });
 
@@ -1547,6 +1648,7 @@ const AmazonsApp = (() => {
       humanSide = state.turn;
       mode = 'solo';
       renderAll();
+      if (evalActive) runEvaluation();
     });
     $('studyShareBtn').addEventListener('click', () => {
       const url = buildShareUrl();
@@ -1641,6 +1743,16 @@ const AmazonsApp = (() => {
     }
     count = state.history.length;
     applyLanguage();
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('error', e => {
+      if (e && typeof e.message === 'string' && /ResizeObserver/i.test(e.message)) return;
+      showFatalNotice();
+    });
+    window.addEventListener('unhandledrejection', () => {
+      showFatalNotice();
+    });
   }
 
   if (typeof document !== 'undefined') {

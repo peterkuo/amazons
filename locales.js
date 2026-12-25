@@ -173,7 +173,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "More apps by TaiOne ↗",
-    "otherAppsAria": "More apps by TaiOne (opens in a new tab)"
+    "otherAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "shareLinkBtn": "Share link",
+    "fatalErrorMsg": "Something went wrong. You can reload or reset saved settings.",
+    "fatalReset": "Reset settings",
+    "fatalReload": "Reload",
+    "ariaDifficulty": "Difficulty",
+    "ariaBoard": "Amazons board",
+    "ariaMoveLog": "Move history"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -347,7 +354,14 @@ const messages = {
     "themeSage": "護眼松綠",
     "installTitle": "更新與離線使用",
     "otherApps": "查看 TaiOne 的其他應用程式 ↗",
-    "otherAppsAria": "查看 TaiOne 的其他應用程式（另開新分頁）"
+    "otherAppsAria": "查看 TaiOne 的其他應用程式（另開新分頁）",
+    "shareLinkBtn": "分享連結",
+    "fatalErrorMsg": "發生未預期的錯誤，可重新載入或重設設定後繼續。",
+    "fatalReset": "重設設定",
+    "fatalReload": "重新載入",
+    "ariaDifficulty": "難度",
+    "ariaBoard": "亞馬遜棋盤",
+    "ariaMoveLog": "棋譜紀錄"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -521,7 +535,14 @@ const messages = {
     "themeSage": "护眼松绿",
     "installTitle": "更新与离线使用",
     "otherApps": "查看 TaiOne 的其他应用 ↗",
-    "otherAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）"
+    "otherAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "shareLinkBtn": "分享链接",
+    "fatalErrorMsg": "发生意外错误，可重新加载或重置设置后继续。",
+    "fatalReset": "重置设置",
+    "fatalReload": "重新加载",
+    "ariaDifficulty": "难度",
+    "ariaBoard": "亚马逊棋盘",
+    "ariaMoveLog": "棋谱记录"
   },
   "ja": {
     "name": "日本語",
@@ -695,7 +716,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "TaiOne の他のアプリを見る ↗",
-    "otherAppsAria": "TaiOne の他のアプリを見る（新しいタブで開く）"
+    "otherAppsAria": "TaiOne の他のアプリを見る（新しいタブで開く）",
+    "shareLinkBtn": "リンクを共有",
+    "fatalErrorMsg": "エラーが発生しました。再読み込みまたは設定のリセットを試してください。",
+    "fatalReset": "設定をリセット",
+    "fatalReload": "再読み込み",
+    "ariaDifficulty": "難易度",
+    "ariaBoard": "アマゾンズ盤",
+    "ariaMoveLog": "棋譜"
   },
   "ko": {
     "name": "한국어",
@@ -869,7 +897,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "TaiOne의 다른 앱 보기 ↗",
-    "otherAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열기)"
+    "otherAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열기)",
+    "shareLinkBtn": "링크 공유",
+    "fatalErrorMsg": "오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화해 주세요.",
+    "fatalReset": "설정 초기화",
+    "fatalReload": "새로고침",
+    "ariaDifficulty": "난이도",
+    "ariaBoard": "아마존스 보드",
+    "ariaMoveLog": "기보"
   },
   "es": {
     "name": "Español",
@@ -1043,7 +1078,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "Más aplicaciones de TaiOne ↗",
-    "otherAppsAria": "Más aplicaciones de TaiOne (se abre en una pestaña nueva)"
+    "otherAppsAria": "Más aplicaciones de TaiOne (se abre en una pestaña nueva)",
+    "shareLinkBtn": "Compartir enlace",
+    "fatalErrorMsg": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
+    "fatalReset": "Restablecer ajustes",
+    "fatalReload": "Recargar",
+    "ariaDifficulty": "Dificultad",
+    "ariaBoard": "Tablero de Amazonas",
+    "ariaMoveLog": "Historial de jugadas"
   },
   "pt": {
     "name": "Português",
@@ -1217,7 +1259,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "Mais aplicativos de TaiOne ↗",
-    "otherAppsAria": "Mais aplicativos de TaiOne (abre em uma nova aba)"
+    "otherAppsAria": "Mais aplicativos de TaiOne (abre em uma nova aba)",
+    "shareLinkBtn": "Compartilhar link",
+    "fatalErrorMsg": "Algo deu errado. Você pode recarregar ou redefinir as configurações.",
+    "fatalReset": "Redefinir ajustes",
+    "fatalReload": "Recarregar",
+    "ariaDifficulty": "Dificuldade",
+    "ariaBoard": "Tabuleiro de Amazonas",
+    "ariaMoveLog": "Histórico de lances"
   },
   "fr": {
     "name": "Français",
@@ -1391,7 +1440,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "Autres applications de TaiOne ↗",
-    "otherAppsAria": "Autres applications de TaiOne (s’ouvre dans un nouvel onglet)"
+    "otherAppsAria": "Autres applications de TaiOne (s’ouvre dans un nouvel onglet)",
+    "shareLinkBtn": "Partager le lien",
+    "fatalErrorMsg": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
+    "fatalReset": "Réinitialiser",
+    "fatalReload": "Recharger",
+    "ariaDifficulty": "Difficulté",
+    "ariaBoard": "Plateau d’Amazones",
+    "ariaMoveLog": "Historique des coups"
   },
   "de": {
     "name": "Deutsch",
@@ -1565,7 +1621,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "Weitere Apps von TaiOne ↗",
-    "otherAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)"
+    "otherAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
+    "shareLinkBtn": "Link teilen",
+    "fatalErrorMsg": "Etwas ist schiefgelaufen. Seite neu laden oder Einstellungen zurücksetzen.",
+    "fatalReset": "Zurücksetzen",
+    "fatalReload": "Neu laden",
+    "ariaDifficulty": "Schwierigkeit",
+    "ariaBoard": "Amazonen-Brett",
+    "ariaMoveLog": "Zugverlauf"
   },
   "it": {
     "name": "Italiano",
@@ -1739,7 +1802,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "Altre app di TaiOne ↗",
-    "otherAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)"
+    "otherAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
+    "shareLinkBtn": "Condividi link",
+    "fatalErrorMsg": "Qualcosa è andato storto. Ricarica o reimposta le impostazioni.",
+    "fatalReset": "Reimposta",
+    "fatalReload": "Ricarica",
+    "ariaDifficulty": "Difficoltà",
+    "ariaBoard": "Scacchiera Amazzoni",
+    "ariaMoveLog": "Cronologia mosse"
   },
   "ru": {
     "name": "Русский",
@@ -1913,7 +1983,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "Другие приложения TaiOne ↗",
-    "otherAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)"
+    "otherAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "shareLinkBtn": "Поделиться ссылкой",
+    "fatalErrorMsg": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
+    "fatalReset": "Сбросить настройки",
+    "fatalReload": "Перезагрузить",
+    "ariaDifficulty": "Сложность",
+    "ariaBoard": "Доска Амазонок",
+    "ariaMoveLog": "История ходов"
   },
   "tr": {
     "name": "Türkçe",
@@ -2087,7 +2164,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "TaiOne’un diğer uygulamaları ↗",
-    "otherAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)"
+    "otherAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
+    "shareLinkBtn": "Bağlantıyı paylaş",
+    "fatalErrorMsg": "Bir sorun oluştu. Yeniden yükleyin veya ayarları sıfırlayın.",
+    "fatalReset": "Ayarları sıfırla",
+    "fatalReload": "Yeniden yükle",
+    "ariaDifficulty": "Zorluk",
+    "ariaBoard": "Amazonlar tahtası",
+    "ariaMoveLog": "Hamle geçmişi"
   },
   "ar": {
     "name": "العربية",
@@ -2261,7 +2345,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "تطبيقات أخرى من TaiOne ↗",
-    "otherAppsAria": "تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)"
+    "otherAppsAria": "تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)",
+    "shareLinkBtn": "مشاركة الرابط",
+    "fatalErrorMsg": "حدث خطأ ما. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "fatalReset": "إعادة ضبط الإعدادات",
+    "fatalReload": "إعادة التحميل",
+    "ariaDifficulty": "الصعوبة",
+    "ariaBoard": "رقعة الأمازون",
+    "ariaMoveLog": "سجل النقلات"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2435,7 +2526,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "TaiOne के अन्य ऐप देखें ↗",
-    "otherAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+    "otherAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
+    "shareLinkBtn": "लिंक साझा करें",
+    "fatalErrorMsg": "कुछ गड़बड़ हो गई। पेज रीलोड करें या सहेजी सेटिंग रीसेट करें।",
+    "fatalReset": "सेटिंग रीसेट करें",
+    "fatalReload": "रीलोड करें",
+    "ariaDifficulty": "कठिनाई",
+    "ariaBoard": "अमेज़न्स बोर्ड",
+    "ariaMoveLog": "चाल इतिहास"
   },
   "bn": {
     "name": "বাংলা",
@@ -2609,7 +2707,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "otherAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)"
+    "otherAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
+    "shareLinkBtn": "লিঙ্ক শেয়ার করুন",
+    "fatalErrorMsg": "কিছু ভুল হয়েছে। পুনরায় লোড করুন বা সেটিংস রিসেট করুন।",
+    "fatalReset": "সেটিংস রিসেট",
+    "fatalReload": "পুনরায় লোড",
+    "ariaDifficulty": "কঠিন্য",
+    "ariaBoard": "অ্যামাজনস বোর্ড",
+    "ariaMoveLog": "চালের ইতিহাস"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2783,7 +2888,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "Aplikasi lain dari TaiOne ↗",
-    "otherAppsAria": "Aplikasi lain dari TaiOne (buka di tab baru)"
+    "otherAppsAria": "Aplikasi lain dari TaiOne (buka di tab baru)",
+    "shareLinkBtn": "Bagikan tautan",
+    "fatalErrorMsg": "Terjadi kesalahan. Muat ulang atau atur ulang setelan tersimpan.",
+    "fatalReset": "Atur ulang setelan",
+    "fatalReload": "Muat ulang",
+    "ariaDifficulty": "Tingkat kesulitan",
+    "ariaBoard": "Papan Amazon",
+    "ariaMoveLog": "Riwayat langkah"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2957,7 +3069,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "Xem ứng dụng khác của TaiOne ↗",
-    "otherAppsAria": "Xem ứng dụng khác của TaiOne (mở trong tab mới)"
+    "otherAppsAria": "Xem ứng dụng khác của TaiOne (mở trong tab mới)",
+    "shareLinkBtn": "Chia sẻ liên kết",
+    "fatalErrorMsg": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại cài đặt.",
+    "fatalReset": "Đặt lại cài đặt",
+    "fatalReload": "Tải lại",
+    "ariaDifficulty": "Độ khó",
+    "ariaBoard": "Bàn cờ Amazon",
+    "ariaMoveLog": "Lịch sử nước đi"
   },
   "th": {
     "name": "ไทย",
@@ -3131,7 +3250,14 @@ const messages = {
     "themeSage": "Eye-Care Sage",
     "installTitle": "Updates & Offline",
     "otherApps": "ดูแอปอื่นของ TaiOne ↗",
-    "otherAppsAria": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"
+    "otherAppsAria": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)",
+    "shareLinkBtn": "แชร์ลิงก์",
+    "fatalErrorMsg": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้",
+    "fatalReset": "รีเซ็ตการตั้งค่า",
+    "fatalReload": "โหลดใหม่",
+    "ariaDifficulty": "ระดับความยาก",
+    "ariaBoard": "กระดานหมากแอมะซอน",
+    "ariaMoveLog": "ประวัติการเดิน"
   }
 };
 

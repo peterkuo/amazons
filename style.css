@@ -3,10 +3,11 @@
   --surface: #fbf9f3;
   --surface-alt: #ece7da;
   --ink: #2c2a26;
-  --muted: #6c675d;
+  --muted: #59544b;
   --accent: #38574a;
   --accent-ink: #ffffff;
-  --border: #d7d0c0;
+  --line: #d7d0c0;
+  --border: var(--line);
   --danger: #a83c32;
   --sq-light: #efe6d2;
   --sq-dark: #dcc7a1;
@@ -17,7 +18,8 @@
   --hl-arrow: rgba(180, 74, 48, 0.34);
   --hl-last: rgba(217, 163, 38, 0.32);
   --hl-sel: rgba(56, 87, 74, 0.45);
-  --radius: 10px;
+  --radius: 12px;
+  --tap-min: 44px;
   --top-gap: 10px;
 }
 
@@ -25,6 +27,8 @@ body[data-theme="sage"] {
   --bg: #e7ede8;
   --surface: #f2f6f3;
   --surface-alt: #dae3dc;
+  --muted: #4e5650;
+  --line: #c2cec5;
   --sq-light: #eef3ef;
   --sq-dark: #c9d8cd;
   --sq-border: #9cb3a3;
@@ -116,15 +120,33 @@ select, button, input[type="text"], input[type="search"], textarea {
   color: var(--ink);
 }
 
+button, select, input, textarea, a, summary {
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.08s ease;
+}
+
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
 .top-controls select,
 .top-controls button {
-  height: 36px;
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: 8px;
-  padding: 0 9px;
+  border-radius: 10px;
+  padding: 0 10px;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.top-controls select:hover,
+.top-controls button:hover {
+  background: var(--surface-alt);
 }
 
 #language {
@@ -132,7 +154,9 @@ select, button, input[type="text"], input[type="search"], textarea {
 }
 
 #quickShareBtn, #help {
-  width: 36px;
+  min-width: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -173,10 +197,16 @@ select, button, input[type="text"], input[type="search"], textarea {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 8px;
-  box-shadow: 0 2px 10px rgba(44, 42, 38, 0.06);
+  box-shadow: 0 4px 16px rgba(44, 42, 38, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (hover: hover) {
+  #boardSvg rect[data-cell]:hover {
+    filter: brightness(0.95);
+  }
 }
 
 #boardSvg {
@@ -230,10 +260,18 @@ select, button, input[type="text"], input[type="search"], textarea {
   border: 1px solid var(--border);
   background: var(--surface-alt);
   border-radius: 999px;
-  padding: 3px 10px;
+  min-height: 34px;
+  padding: 4px 12px;
   font-size: 0.8rem;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-pill:hover {
+  border-color: var(--accent);
 }
 
 .accent-pill {
@@ -384,7 +422,7 @@ select, button, input[type="text"], input[type="search"], textarea {
 
 .action-bar button,
 .action-bar select {
-  height: 42px;
+  min-height: var(--tap-min);
   min-width: 0;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -447,20 +485,24 @@ select, button, input[type="text"], input[type="search"], textarea {
 .pill-btn {
   border: 1px solid var(--border);
   background: var(--surface-alt);
-  border-radius: 8px;
-  padding: 6px 10px;
+  border-radius: 10px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   font-size: 0.84rem;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .setup-actions button {
   flex: 1;
   min-width: 68px;
-  height: 36px;
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -495,11 +537,11 @@ select, button, input[type="text"], input[type="search"], textarea {
 }
 
 .study-controls button {
-  height: 36px;
+  min-height: var(--tap-min);
   min-width: 0;
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 0 4px;
   cursor: pointer;
   display: inline-flex;
@@ -527,11 +569,11 @@ select, button, input[type="text"], input[type="search"], textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 12px;
+  min-height: var(--tap-min);
+  padding: 0 14px;
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: 8px;
+  border-radius: 10px;
   text-decoration: none;
   color: var(--ink);
   cursor: pointer;
@@ -572,14 +614,19 @@ dialog::backdrop {
 }
 
 .icon-close {
-  width: 32px;
-  height: 32px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
   border: 1px solid var(--border);
   background: var(--surface-alt);
-  border-radius: 8px;
-  font-size: 1.2rem;
+  border-radius: 10px;
+  font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .menu-list {
@@ -774,9 +821,9 @@ dialog::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: var(--tap-min);
   padding: 4px 12px;
-  border-radius: 8px;
+  border-radius: 10px;
   text-decoration: none;
   font-weight: 500;
 }
@@ -786,17 +833,41 @@ dialog::backdrop {
   text-decoration: underline;
 }
 
-.other-apps-link:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 #update[hidden] {
   display: none;
 }
 
 [hidden] {
   display: none !important;
+}
+
+.fatal-notice {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-size: 0.86rem;
+}
+
+.fatal-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .app-toast {
@@ -812,6 +883,15 @@ dialog::backdrop {
   font-weight: 500;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
   z-index: 9999;
+  pointer-events: none;
+  max-width: calc(100vw - 24px);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.app-toast.is-visible {
+  opacity: 1;
 }
 
 @media (max-width: 860px) {
@@ -826,19 +906,35 @@ dialog::backdrop {
   }
 
   .move-log {
-    height: 136px;
+    height: 120px;
   }
 
   #language {
-    min-width: 7.4rem;
+    min-width: 0;
+    max-width: 126px;
+  }
+
+  #levelSelect {
+    min-width: 0;
+    max-width: 132px;
   }
 
   .top-controls {
     width: 100%;
     justify-content: flex-end;
+    gap: 5px;
   }
 
   .study-controls .btn-label {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

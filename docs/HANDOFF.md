@@ -21,7 +21,10 @@
 - `qr.js`：純 JS `QrEncode`（離線產生 QR `<svg>`）。
 - `app.js` / `index.html` / `style.css` / `locales.js`：完整互動介面、18 語系、`localStorage` 自動續盤、R042 署名與公開清單連結。
 - `sitemap.xml` / `robots.txt`：19 個網址（入口＋18 語系 `?lang=...`）子 Sitemap 與機器人宣告。
-- 版本：`v001`（正式首發）。
+- `docs/HANDOFF.md`、`docs/KNOWLEDGE.md`（四層結構、≤ 150 行）：跨 AI 交接與專案知識庫。
+- `tools/smoke.mjs`、`.github/workflows/verify.yml`：GitHub Actions CI（靜態／單元／無頭雙視窗＋QR 煙霧測試與 Pages 發布後檢查）。
+- `history/index.json`、`history/v001.html`：已封存上一版 `v001`（`c44e9279570daa7d5b77a8beca813de126310ee9`）隔離離線快照。
+- 版本：`v002`（R2 規範升級、R053 分享、UI 打磨與 CI）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產生 `offline.html`（排除 `site.js`、`download.js`、`versions.js`、`pvp.js`，保留 R042 公開清單連結供使用者主動點擊另開分頁）。
@@ -29,15 +32,19 @@
 - 零外部字型或圖片素材；圖示由 `tools/icons.mjs` 程式生成，音效由 Web Audio 合成；MIT License。
 
 ## 本次更新的通用偏好與範本同步狀態
-- 2026-12-25 發布前查核 `webapp-kit`（`node tools/check.mjs amazons`，Rules `b580bef6604c`）補齊：
-  - **R042**：說明頁（`#helpDialog`）底部補上 18 語系「查看 TaiOne 的其他應用程式 ↗」連結（`target="_blank" rel="noopener noreferrer"`、含 `data-aria` 另開分頁無障礙說明，保留 `MIT License · by TaiOne`）。
-  - **SEO / Sitemap**：新增 `sitemap.xml`（19 URLs）與 `robots.txt`，並於 `tools/preview.mjs` 放行 `robots.txt`。
-  - **README**：補齊 Add to Home Screen（Safari / Chrome）、線上連線限制與 GoatCounter 隱私統計說明。
+- 2026-12-25 R2 升級（對齊 `webapp-kit` `d6540e5` 規範與全權委任打磨，`v001` → `v002`）：
+  - **四層 `docs/KNOWLEDGE.md`**：升級為願景／憲法／真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 近期收件區（54 行），完整保留既有核心底線與決策。
+  - **穩健性底線（防禦性前端）**：`prefs` 與對局存檔加入 `schemaVersion: 1` 及欄位型別驗證（損毀 JSON 安全降級不白屏，嚴守 `localStorage.getItem/setItem/removeItem` 相容 `history.mjs`）；新增全域 `error`／`unhandledrejection` 逃生提示列 `#fatalNotice`（重設設定／`location.replace` 重載／關閉，符合 `offline.html` 禁用 `location.reload` 限制）；零外部執行期 CDN 依賴。
+  - **系列一致性與 UI 打磨**：補齊共用 CSS Design Tokens（`--line`、`--tap-min: 44px`）、全域 `:focus-visible`、主要互動控制項 ≥ 44×44px（`390×844` 單行頂部與全盤面免捲動可見）、WCAG AA `--muted` 對比強化（paper `#59544b`、sage `#4e5650`）、`@media (prefers-reduced-motion: reduce)`、Open Graph（`og:type`／`og:title`／`og:description`／`og:url`／`og:image`）、棋盤格 hover 回饋與按鈕微動效。
+  - **微互動契約與 18 語系無障礙**：Toast 改為 `1.8s` 自動淡出並修正 `showToast` 偏移殘留；補齊 `Esc`（關彈窗／取消選子）、`?`（開說明）快捷鍵；18 語系補齊 7 個新鍵（179 keys × 18 語系）與 `data-aria`／`data-title` 在地化。
+  - **R053 分享升級（`main`）**：保留右上角彎箭頭開 `#shareDialog`（含 QR `<svg>` 與複製棋譜，符合棋類憲法），彈窗內新增主鍵 `#shareNativeBtn`（優先呼叫 `navigator.share`，失敗降級複製乾淨網址＋1.8s Toast），終局狀態列顯示高動機 `#shareResultBtn`；標準開局第 0 手且非 Pie Rule 時回傳乾淨正式網址，離線 `file://` 不洩漏本機路徑。
+  - **GitHub Actions CI 與歷史封存**：新增 `tools/smoke.mjs` 與 `.github/workflows/verify.yml`（執行 `node --test tools/verify.mjs tests/amazons.test.mjs`、無頭 Chromium 雙視窗與 QR 檢查、Pages 發布後檢查）；已透過 `tools/history.mjs` 封存 `v001` 至 `history/v001.html`。
+- 2026-12-25 `v001` 發布前查核 `webapp-kit`（Rules `b580bef6604c`）補齊：R042 說明頁底部連結、`sitemap.xml`、`robots.txt`、`README.md`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- **Local 測試清單（`webapp-kit/webApps.html`）**：已登記於 `catalog.local`（`"amazons": "亞馬遜棋"`），並於 2026-12-25 執行 `node tools/catalog.mjs --refresh` 完成更新（本機 `v001`；`live` 欄因本機 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` 逾時而暫無法自動核對）。
-- **GitHub 公開目錄（`peterkuo/webApps`）**：已以 **`app44` / `summary44`**（`twoPlayer` 分類、無 `data-beta`、18 語系名稱與簡介、搜尋詞、雙語 SEO 介紹頁 `about/amazons/` 與 `about/zh-tw/amazons/`、SVG 卡片、`sitemap.xml`）正式收錄並發布 **`v110`**（listing commit `4c0ff82`、release commit `e2a02b5c03a1773ce1a140bf0683e0334f2f2522`，deployment ID `8833194573`）。
-- **R044 主站 Sitemap 索引同步（`pagesHome`）**：因本機 DNS 解析異常導致 `peterkuo.github.io` HTTP 逾時，`sitemap-sync.mjs` 記錄 `state: "pending"`（包含 `amazons` 與先前 5 項）；待網路恢復後於乾淨 `webApps` `main` 重跑 `node tools/publish.mjs` 即可續跑補齊而不重複升版。
+- **Local 測試清單（`webapp-kit/webApps.html`）**：已登記於 `catalog.local`（`"amazons": "亞馬遜棋"`）；本次 R2 依指示未改動 `webApps` 目錄，待協調者統一批次同步版號至 `v002`。
+- **GitHub 公開目錄（`peterkuo/webApps`）**：已以 **`app44` / `summary44`**（`twoPlayer` 分類、無 `data-beta`、18 語系、雙語 SEO 介紹頁、`sitemap.xml`）收錄 `v001`（`webApps v110`）；待協調者統一批次同步 `v002`。
+- **R044 主站 Sitemap 索引同步（`pagesHome`）**：因本機 DNS 解析異常導致 `peterkuo.github.io` HTTP 逾時，`sitemap-sync.mjs` 記錄 `state: "pending"`；待網路恢復後於乾淨 `webApps` `main` 重跑補齊。
 
 ## 本機預覽、測試、建置及發布指令
 - 本機預覽：`node tools/preview.mjs`（先前區網 `4220` 預覽伺服器已確認關閉，port 監聽數 `0`）
@@ -59,10 +66,12 @@
 - 子 Sitemap `https://peterkuo.github.io/amazons/sitemap.xml` 與 `robots.txt` 隨 `v001` 部署；`webApps` R044 `sitemap-sync` 因上述本機 DNS 問題暫為 `pending`。
 
 ## 已測項目與結果、實機待測項目
-- 6 道品質驗收與 L1–L6 校準全數通過（詳見 `AUDIT_REPORT.md`）。
-- 補齊 R042、`sitemap.xml`、`robots.txt`、`README.md` 後重編 `offline.html`，`node --test tools/verify.mjs tests/amazons.test.mjs` **22/22 PASS**。
-- 雙視窗（`1280×800`、`390×844`）實機瀏覽器 E2E 全數通過（0 Console/Page Error、0px 溢出、QR `<svg>` 實機渲染 `166.29×166.29px`）。
-- 待測／未於本機完成：正式站 HTTP 內容逐檔比對（本機 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` 逾時）、正式站 R044 主站 Sitemap 補同步、P2P 跨網實機連線、iOS/Android 加入主畫面、GoatCounter 後台收件與 Google Search Console 收錄。
+- `v002`（R2 升級）：
+  - `node --test tools/verify.mjs tests/amazons.test.mjs`：**22/22 PASS**（含 18 語系、2,000 局差分、D4 對稱、AI 必殺與分離終局、P2P 故障注入、`offline.html`、`history/v001.html` 隔離驗證）。
+  - 靜態檢查：全數 `.js`／`tools/smoke.mjs` 語法通過、`index.html` 138 個 ID 零重複、WCAG AA 對比全數達標。
+  - 無頭瀏覽器煙霧測試（Microsoft Edge CDP，測完刪除）：桌面 `1280×800` 與手機 `390×844` **0 `console.error`／0 `pageerror`／0 失敗請求／0px 水平溢出**；10 顆主要按鈕皆達 `44px` 高且手機免捲動全可見；落子＋AI 應手＋`schemaVersion: 1` 重整還原、損毀 JSON 降級、R053 `navigator.share` 與剪貼簿降級＋1.8s Toast 自動淡出、QR `<svg>` `166×166px`、`?`／`Esc` 快捷鍵、`#fatalNotice` 逃生提示列、`eval`／`setup`／`study` 切換，以及 `file://` 離線單檔皆 **PASS**。
+- `v001` 既有 6 道品質驗收與 L1–L6 校準結果詳見 `AUDIT_REPORT.md`（本輪未更動 `engine.js`／`ai.js`／`config.js`／`classics.js`／`pvp.js`）。
+- 待測／未於本機完成：正式站 HTTP 內容逐檔比對（本機 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` 逾時，由 GitHub Actions CI `pages-smoke` 接手輔助驗證）、`webApps` 公開清單版號批次同步（交由協調者處理）、R044 主站 Sitemap 補同步、P2P 跨網實機連線、iOS/Android 加入主畫面、GoatCounter 後台收件與 Google Search Console 收錄。
 
 ## 已知限制與下一步
 - P2P 連線對戰依賴網際網路與 PeerJS Cloud 信令伺服器；離線單檔 `offline.html` 不包含 P2P 連線模組。
