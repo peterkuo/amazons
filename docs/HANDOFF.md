@@ -24,7 +24,7 @@
 - `docs/HANDOFF.md`、`docs/KNOWLEDGE.md`（四層結構、≤ 150 行）：跨 AI 交接與專案知識庫。
 - `tools/smoke.mjs`、`.github/workflows/verify.yml`：GitHub Actions CI（靜態／單元／無頭雙視窗＋QR 煙霧測試與 Pages 發布後檢查）。
 - `history/index.json`、`history/v001.html`：已封存上一版 `v001`（`c44e9279570daa7d5b77a8beca813de126310ee9`）隔離離線快照。
-- 版本：`v002`（R2 規範升級、R053 分享、UI 打磨與 CI）。
+- 版本：`v003`（依 `docs/REVIEW.md` 完成 Top 3 與 4 項關鍵 UX Bug 修繕）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產生 `offline.html`（排除 `site.js`、`download.js`、`versions.js`、`pvp.js`，保留 R042 公開清單連結供使用者主動點擊另開分頁）。
@@ -32,6 +32,10 @@
 - 零外部字型或圖片素材；圖示由 `tools/icons.mjs` 程式生成，音效由 Web Audio 合成；MIT License。
 
 ## 本次更新的通用偏好與範本同步狀態
+- 2026-12-26 Wave1-PublicFix 校準修繕（`v002` → `v003`，依 `docs/REVIEW.md`）：
+  - **Top 1 修復 4 項 UX 地雷**：修正 `#pvpRulesBtn` 錯開純認輸列的 Bug，升級 `#pvpResignBar` 完整呈現當前房規摘要、即時提議變更輔助（接通 `rules_req`/`rules_res`）與獨立「認輸」按鈕，並移除線上觀戰人數的 `👁` emoji；`local` 雙人模式點擊 `#swapBtn` 實作翻轉棋盤視角（`localFlipped`）與 Toast 回饋；離線單檔無 `BoardPvP` 時攔截 Online P2P 並提示改用線上版，不再開啟空 `#pvpActiveBox`；`#setupClearBtn` 加入二段防誤觸確認（3 秒自動復原）。
+  - **Top 2 首屏 80/20 瘦身**：將低頻控件 `#language` 與 `#evalSpeedSelect` 移入 `#helpDialog` `.prefs-box`，手機端 `.topbar` 單行更緊湊、`#evalBtn` 獨佔整格按鈕；`#moveLog` 改為動態自適應高度（0 手時收斂為單行 `44px`，釋放手機首屏空間）；將 `#modeIoBtn` 移出 `#menuDialog` 模式清單並置於 `#shareDialog` 下方。
+  - **Top 3 領地視覺化與操作流升級**：`ai.js` 新增匯出 `analyzeTerritory()`，開啟 `◎ 評估` 或終局時於 `#boardSvg` 繪製低彩度森綠／暖褐領地歸屬著色（區分專屬領地）並於分離／終局顯示 `W:N · B:M` 步數標籤；Step 2 支援直接點擊另一隻己方皇后一步切換（保留點原位射箭規則）；補齊桌面端 `←`/`→` 步進覆盤與打譜快捷鍵；終局系統分享文案帶入盤面尺寸與淨領地勝差；同步補齊 8 個新 i18n keys × 18 語系並重建 `offline.html`。
 - 2026-12-25 R2 升級（對齊 `webapp-kit` `d6540e5` 規範與全權委任打磨，`v001` → `v002`）：
   - **四層 `docs/KNOWLEDGE.md`**：升級為願景／憲法／真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 近期收件區（54 行），完整保留既有核心底線與決策。
   - **穩健性底線（防禦性前端）**：`prefs` 與對局存檔加入 `schemaVersion: 1` 及欄位型別驗證（損毀 JSON 安全降級不白屏，嚴守 `localStorage.getItem/setItem/removeItem` 相容 `history.mjs`）；新增全域 `error`／`unhandledrejection` 逃生提示列 `#fatalNotice`（重設設定／`location.replace` 重載／關閉，符合 `offline.html` 禁用 `location.reload` 限制）；零外部執行期 CDN 依賴。
@@ -66,6 +70,10 @@
 - 子 Sitemap `https://peterkuo.github.io/amazons/sitemap.xml` 與 `robots.txt` 隨 `v001` 部署；`webApps` R044 `sitemap-sync` 因上述本機 DNS 問題暫為 `pending`。
 
 ## 已測項目與結果、實機待測項目
+- `v003`（Wave1-PublicFix）：
+  - `node --test tools/verify.mjs tests/amazons.test.mjs`：**22/22 PASS**（含 18 語系完整鍵值、2,000 局差分、D4 對稱、AI 必殺與分離終局、P2P 故障注入、`offline.html` 隔離驗證）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs amazons`：**PASS**（0 error, 0 warn）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs amazons`：**PASS**（5/5 gates）。
 - `v002`（R2 升級）：
   - `node --test tools/verify.mjs tests/amazons.test.mjs`：**22/22 PASS**（含 18 語系、2,000 局差分、D4 對稱、AI 必殺與分離終局、P2P 故障注入、`offline.html`、`history/v001.html` 隔離驗證）。
   - 靜態檢查：全數 `.js`／`tools/smoke.mjs` 語法通過、`index.html` 138 個 ID 零重複、WCAG AA 對比全數達標。

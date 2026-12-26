@@ -8,7 +8,8 @@ const AmazonsApp = (() => {
   const E = AmazonsEngine;
   const AI = AmazonsAI;
   const CL = AmazonsClassics;
-  const PvP = typeof BoardPvP !== 'undefined' ? BoardPvP : {
+  const hasOnlinePvP = typeof BoardPvP !== 'undefined';
+  const PvP = hasOnlinePvP ? BoardPvP : {
     defaultRules: () => ({ undo: 'consent', assist: 'off', assistCap: 3 }),
     normalizeRules: r => r || { undo: 'consent', assist: 'off', assistCap: 3 },
     canUseAssist: (rules, side) => {
@@ -59,6 +60,9 @@ const AmazonsApp = (() => {
   let setupSize = 10;
   let setupTurn = WHITE;
   let setupTool = WHITE;
+  let setupClearArmed = false;
+  let setupClearTimer = null;
+  let localFlipped = false;
 
   // Study mode state
   let studyItem = null;
@@ -151,10 +155,24 @@ const AmazonsApp = (() => {
     }, 1800);
   }
 
+  function buildShareText() {
+    const cur = getActiveState();
+    if (mode !== 'setup' && (cur.winner !== 0 || pvpResignedBy)) {
+      const winSide = pvpResignedBy ? E.opponent(pvpResignedBy) : cur.winner;
+      const sideName = winSide === WHITE ? t('white') : t('black');
+      const terr = AI.analyzeTerritory(cur.board, cur.size);
+      const diffVal = winSide === WHITE ? (terr.whiteTerr - terr.blackTerr) : (terr.blackTerr - terr.whiteTerr);
+      const diffStr = diffVal >= 0 ? `+${diffVal}` : String(diffVal);
+      return t('shareResultText', { side: sideName, size: cur.size, diff: diffStr });
+    }
+    return t('title');
+  }
+
   function shareCurrentUrl(anchorEl) {
     const url = buildShareUrl();
+    const text = buildShareText();
     if (navigator.share && typeof navigator.share === 'function') {
-      navigator.share({ title: t('title'), text: t('title'), url }).catch(err => {
+      navigator.share({ title: t('title'), text, url }).catch(err => {
         if (err && err.name === 'AbortError') return;
         copyText(url, anchorEl);
       });
@@ -520,11 +538,20 @@ const AmazonsApp = (() => {
     const cur = getActiveState();
     const val = cur.board[cellIdx];
 
-    // Step 2: already picked from & to -> click arrow target
+    // Step 2: already picked from & to -> click arrow target or switch to another own queen
     if (selectedFrom >= 0 && selectedTo >= 0) {
       if (cellIdx === selectedTo) {
         // Cancel step 2 back to step 1
         selectedTo = -1;
+        renderBoard();
+        renderStatus();
+        return;
+      }
+      // Allow switching directly to another own queen (not selectedFrom, which is vacated and a legal arrow target)
+      if (val === cur.turn && cellIdx !== selectedFrom) {
+        selectedFrom = cellIdx;
+        selectedTo = -1;
+        playTap(440, 0.03);
         renderBoard();
         renderStatus();
         return;
@@ -627,7 +654,11 @@ const AmazonsApp = (() => {
     const total = 560;
     const boardPx = total - pad * 2;
     const cell = boardPx / size;
-    const flipped = (mode === 'solo' && humanSide === BLACK) || (mode === 'online' && pvpRole !== 'spectator' && pvpMySide === BLACK);
+    const flipped = (mode === 'solo' && humanSide === BLACK)
+      || (mode === 'local' && localFlipped)
+      || (mode === 'online' && pvpRole !== 'spectator' && pvpMySide === BLACK);
+    const showTerritory = !isSetup && (evalActive || cur.winner !== 0);
+    const territory = showTerritory ? AI.analyzeTerritory(cur.board, size) : null;
 
     function toScreen(r, c) {
       const sr = flipped ? (size - 1 - r) : r;
@@ -668,6 +699,19 @@ const AmazonsApp = (() => {
         });
         rect.addEventListener('click', () => handleCellClick(i));
         svg.appendChild(rect);
+
+        // Territory ownership overlay when evaluating or at endgame
+        if (territory && territory.owner[i] !== 0) {
+          const isW = territory.owner[i] === 1;
+          const isExcl = territory.exclusive[i] === 1;
+          svg.appendChild(svgEl('rect', {
+            x: x + 0.5, y: y + 0.5, width: cell - 1, height: cell - 1,
+            fill: isW
+              ? (isExcl ? 'rgba(56, 87, 74, 0.24)' : 'rgba(56, 87, 74, 0.14)')
+              : (isExcl ? 'rgba(155, 102, 58, 0.24)' : 'rgba(155, 102, 58, 0.14)'),
+            'pointer-events': 'none'
+          }));
+        }
 
         // Last move highlight
         if (last && last.type === 'move' && (i === last.from || i === last.to || i === last.arrow)) {
@@ -732,6 +776,17 @@ const AmazonsApp = (() => {
       });
       txRow.textContent = rankNum;
       svg.appendChild(txRow);
+    }
+
+    // Separated / endgame territory count badge in top margin
+    if (territory && (territory.separated || cur.winner !== 0)) {
+      const badge = svgEl('text', {
+        x: total / 2, y: 16,
+        'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': '600',
+        fill: 'var(--accent)', 'pointer-events': 'none'
+      });
+      badge.textContent = `W:${territory.whiteMoves} · B:${territory.blackMoves}`;
+      svg.appendChild(badge);
     }
 
     // Evaluation overlay arrows (best move queen trajectory + arrow shot)
@@ -859,6 +914,7 @@ const AmazonsApp = (() => {
     box.hidden = (mode === 'study' || mode === 'setup');
     if (box.hidden) return;
     box.textContent = '';
+    box.classList.toggle('is-empty', state.history.length === 0);
     if (state.history.length === 0) {
       const p = document.createElement('div');
       p.className = 'move-log-empty';
@@ -936,8 +992,15 @@ const AmazonsApp = (() => {
     $('pvpRulesBtn').hidden = !(inOnline && pvpRole !== 'spectator');
     if (inOnline) {
       const sc = pvpRole === 'host' ? pvpSession.spectatorCount() : 0;
-      $('pvpRoomBadge').textContent = `#${pvpSession.roomCode}` + (sc > 0 ? ` · 👁${sc}` : '');
+      $('pvpRoomBadge').textContent = `#${pvpSession.roomCode}` + (sc > 0 ? ` · +${sc}` : '');
     }
+    if ($('pvpRulesSummary')) {
+      $('pvpRulesSummary').textContent = t('pvpRulesSummary', { assist: t('assist_' + pvpRules.assist) });
+    }
+    if ($('pvpLiveAssistSelect') && document.activeElement !== $('pvpLiveAssistSelect')) {
+      $('pvpLiveAssistSelect').value = pvpRules.assist;
+    }
+    if (!inOnline && $('pvpResignBar')) $('pvpResignBar').hidden = true;
     const oppAssistBar = $('pvpOppAssistBar');
     if (oppAssistBar) {
       if (inOnline && pvpRules.assist !== 'off') {
@@ -1097,6 +1160,10 @@ const AmazonsApp = (() => {
   }
 
   function startOnlineSession(role, roomCode) {
+    if (!hasOnlinePvP) {
+      showToast(t('pvpOfflineUnavailable'));
+      return;
+    }
     closeOnlineSession();
     pvpRole = role;
     pvpMySide = role === 'host' ? WHITE : BLACK;
@@ -1294,6 +1361,8 @@ const AmazonsApp = (() => {
   }
 
   function openHelpDialog() {
+    if ($('language')) $('language').value = prefs.lang;
+    if ($('evalSpeedSelect')) $('evalSpeedSelect').value = prefs.evalSpeed;
     $('soundToggle').checked = prefs.sound;
     $('hintsToggle').checked = prefs.hints;
     $('themeSelect').value = prefs.theme;
@@ -1350,6 +1419,24 @@ const AmazonsApp = (() => {
         clearSelection();
         renderBoard();
         renderStatus();
+        return;
+      }
+      if (!typing && !anyDialogOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        if (mode === 'study' && studyItem) {
+          e.preventDefault();
+          stopStudyAuto();
+          goToStudyPly(studyPly + (e.key === 'ArrowLeft' ? -1 : 1));
+          return;
+        }
+        if ((mode === 'solo' || mode === 'local' || mode === 'online') && state.history.length > 0) {
+          e.preventDefault();
+          const curIdx = viewIndex === null ? state.history.length : viewIndex;
+          const nextIdx = Math.max(0, Math.min(state.history.length, curIdx + (e.key === 'ArrowLeft' ? -1 : 1)));
+          viewIndex = nextIdx === state.history.length ? null : nextIdx;
+          clearSelection();
+          renderAll();
+          if (evalActive) runEvaluation();
+        }
       }
     });
 
@@ -1418,8 +1505,15 @@ const AmazonsApp = (() => {
       if (evalActive) runEvaluation();
     });
 
-    $('swapBtn').addEventListener('click', () => {
+    $('swapBtn').addEventListener('click', e => {
       if (mode === 'online' || aiThinking) return;
+      if (mode === 'local') {
+        localFlipped = !localFlipped;
+        clearSelection();
+        renderAll();
+        showToast(t('localFlippedToast'), e.currentTarget);
+        return;
+      }
       humanSide = E.opponent(humanSide);
       clearSelection();
       saveGameState();
@@ -1499,8 +1593,12 @@ const AmazonsApp = (() => {
       renderAll();
     });
 
-    $('modeOnlineBtn').addEventListener('click', () => {
+    $('modeOnlineBtn').addEventListener('click', e => {
       $('menuDialog').close();
+      if (!hasOnlinePvP) {
+        showToast(t('pvpOfflineUnavailable'));
+        return;
+      }
       $('pvpSizeSelect').value = String(state.size);
       $('pvpPieToggle').checked = state.pieRule;
       $('pvpAssistSelect').value = pvpRules.assist;
@@ -1528,7 +1626,8 @@ const AmazonsApp = (() => {
     });
 
     $('modeIoBtn').addEventListener('click', () => {
-      $('menuDialog').close();
+      if ($('shareDialog').open) $('shareDialog').close();
+      if ($('menuDialog').open) $('menuDialog').close();
       $('ioTextArea').value = E.exportRecord(getActiveState());
       $('ioStatus').textContent = '';
       $('ioDialog').showModal();
@@ -1569,29 +1668,56 @@ const AmazonsApp = (() => {
     });
 
     // Setup controls
+    function disarmSetupClear() {
+      setupClearArmed = false;
+      clearTimeout(setupClearTimer);
+      const btn = $('setupClearBtn');
+      if (btn) {
+        btn.classList.remove('danger-btn');
+        btn.textContent = t('setupClear');
+      }
+    }
     $('setupSizeBtn').addEventListener('click', () => {
+      disarmSetupClear();
       const idx = C.VALID_SIZES.indexOf(setupSize);
       setupSize = C.VALID_SIZES[(idx + 1) % C.VALID_SIZES.length];
       setupBoard = E.createInitialBoard(setupSize);
       renderAll();
     });
     $('setupTurnBtn').addEventListener('click', () => {
+      disarmSetupClear();
       setupTurn = E.opponent(setupTurn);
       renderAll();
     });
     $('setupShareBtn').addEventListener('click', () => {
+      disarmSetupClear();
       const url = buildShareUrl();
       $('shareUrlText').textContent = url;
       renderQr($('shareQrBox'), url);
       $('shareDialog').showModal();
     });
-    $('toolWhiteBtn').addEventListener('click', () => { setupTool = WHITE; renderControls(); });
-    $('toolBlackBtn').addEventListener('click', () => { setupTool = BLACK; renderControls(); });
-    $('toolArrowBtn').addEventListener('click', () => { setupTool = ARROW; renderControls(); });
-    $('toolEraseBtn').addEventListener('click', () => { setupTool = EMPTY; renderControls(); });
-    $('setupStdBtn').addEventListener('click', () => { setupBoard = E.createInitialBoard(setupSize); renderBoard(); });
-    $('setupClearBtn').addEventListener('click', () => { setupBoard = new Uint8Array(setupSize * setupSize); renderBoard(); });
-    $('setupCancelBtn').addEventListener('click', () => { mode = 'solo'; renderAll(); });
+    $('toolWhiteBtn').addEventListener('click', () => { disarmSetupClear(); setupTool = WHITE; renderControls(); });
+    $('toolBlackBtn').addEventListener('click', () => { disarmSetupClear(); setupTool = BLACK; renderControls(); });
+    $('toolArrowBtn').addEventListener('click', () => { disarmSetupClear(); setupTool = ARROW; renderControls(); });
+    $('toolEraseBtn').addEventListener('click', () => { disarmSetupClear(); setupTool = EMPTY; renderControls(); });
+    $('setupStdBtn').addEventListener('click', () => { disarmSetupClear(); setupBoard = E.createInitialBoard(setupSize); renderBoard(); });
+    $('setupClearBtn').addEventListener('click', e => {
+      if (!setupBoard) return;
+      const hasAnyPiece = setupBoard.some(v => v !== EMPTY);
+      if (!hasAnyPiece) return;
+      if (!setupClearArmed) {
+        setupClearArmed = true;
+        e.currentTarget.classList.add('danger-btn');
+        e.currentTarget.textContent = t('setupClearConfirm');
+        clearTimeout(setupClearTimer);
+        setupClearTimer = setTimeout(disarmSetupClear, 3000);
+        return;
+      }
+      disarmSetupClear();
+      setupBoard = new Uint8Array(setupSize * setupSize);
+      renderBoard();
+    });
+    $('setupCancelBtn').addEventListener('click', () => { disarmSetupClear(); mode = 'solo'; renderAll(); });
     $('setupStartBtn').addEventListener('click', () => {
       const check = E.validateSetup(setupBoard, setupSize, setupTurn);
       if (!check.ok) {
@@ -1689,8 +1815,17 @@ const AmazonsApp = (() => {
       renderAll();
     });
     $('pvpRulesBtn').addEventListener('click', () => {
+      if ($('pvpLiveAssistSelect')) $('pvpLiveAssistSelect').value = pvpRules.assist;
       $('pvpResignBar').hidden = !$('pvpResignBar').hidden;
     });
+    if ($('pvpProposeRulesBtn')) {
+      $('pvpProposeRulesBtn').addEventListener('click', e => {
+        if (!pvpSession || !pvpSession.isConnected()) return;
+        const nextRules = PvP.normalizeRules({ ...pvpRules, assist: $('pvpLiveAssistSelect').value });
+        pvpSession.send({ t: 'rules_req', matchId: pvpMatchId, rules: nextRules });
+        showToast(t('pvpRulesSent'), e.currentTarget);
+      });
+    }
     $('pvpBarCancelBtn').addEventListener('click', () => { $('pvpResignBar').hidden = true; });
     $('pvpBarResignBtn').addEventListener('click', () => {
       $('pvpResignBar').hidden = true;

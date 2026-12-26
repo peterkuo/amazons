@@ -299,6 +299,32 @@ button:active:not(:disabled) {
   gap: 6px;
 }
 
+.pvp-options-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.pvp-rules-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pvp-rules-summary {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.pvp-rules-row select {
+  min-height: 36px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 0 8px;
+}
+
 .pvp-opp-assist {
   font-size: 0.82rem;
   color: var(--muted);
@@ -342,13 +368,20 @@ button:active:not(:disabled) {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 8px;
-  height: 210px;
+  min-height: 44px;
+  max-height: 210px;
+  height: auto;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 3px;
   font-size: 0.86rem;
   font-variant-numeric: tabular-nums;
+}
+
+.move-log.is-empty {
+  padding: 10px 12px;
+  justify-content: center;
 }
 
 .move-row {
@@ -410,7 +443,7 @@ button:active:not(:disabled) {
 
 .eval-slot {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -906,21 +939,28 @@ dialog::backdrop {
   }
 
   .move-log {
-    height: 120px;
-  }
-
-  #language {
-    min-width: 0;
-    max-width: 126px;
+    max-height: 120px;
   }
 
   #levelSelect {
     min-width: 0;
-    max-width: 132px;
+    max-width: 148px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  #appTitle {
+    font-size: 1.04rem;
   }
 
   .top-controls {
-    width: 100%;
+    width: auto;
+    margin-left: auto;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
     justify-content: flex-end;
     gap: 5px;
   }

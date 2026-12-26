@@ -142,6 +142,44 @@ const AmazonsAI = (() => {
     }
   }
 
+  // Analyze per-cell territory ownership for board visualization
+  function analyzeTerritory(board, size) {
+    const len = size * size;
+    bfsQueen(board, size, WHITE, qDistW);
+    bfsQueen(board, size, BLACK, qDistB);
+    const owner = new Int8Array(len); // 1 = White, -1 = Black, 0 = contested/unreachable/occupied
+    const exclusive = new Uint8Array(len); // 1 = only one side can reach this empty square
+    let whiteTerr = 0, blackTerr = 0, whiteReach = 0, blackReach = 0, shared = 0;
+    for (let i = 0; i < len; i++) {
+      if (board[i] !== EMPTY) continue;
+      const dw = qDistW[i];
+      const db = qDistB[i];
+      const rw = dw < INF;
+      const rb = db < INF;
+      if (rw) whiteReach++;
+      if (rb) blackReach++;
+      if (rw && rb) shared++;
+      if (dw < db) {
+        owner[i] = 1;
+        whiteTerr++;
+        if (!rb) exclusive[i] = 1;
+      } else if (db < dw) {
+        owner[i] = -1;
+        blackTerr++;
+        if (!rw) exclusive[i] = 1;
+      }
+    }
+    return {
+      owner,
+      exclusive,
+      whiteTerr,
+      blackTerr,
+      whiteMoves: whiteReach,
+      blackMoves: blackReach,
+      separated: shared === 0
+    };
+  }
+
   // Analyze whether White and Black reachable territories are completely separated
   function analyzeSeparated(board, size, turn) {
     const len = size * size;
@@ -811,6 +849,7 @@ const AmazonsAI = (() => {
     clearTT,
     evaluate,
     analyzeSeparated,
+    analyzeTerritory,
     findImmediateWin,
     generateCandidates,
     scoreToWinRate,

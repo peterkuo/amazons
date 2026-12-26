@@ -180,7 +180,15 @@ const messages = {
     "fatalReload": "Reload",
     "ariaDifficulty": "Difficulty",
     "ariaBoard": "Amazons board",
-    "ariaMoveLog": "Move history"
+    "ariaMoveLog": "Move history",
+    "evalSpeedLabel": "Evaluation depth",
+    "pvpOfflineUnavailable": "Online P2P is unavailable in the offline file. Please use the online version.",
+    "setupClearConfirm": "Tap again to clear",
+    "pvpRulesSummary": "Room assist: {assist}",
+    "pvpProposeAssist": "Propose assist",
+    "pvpRulesSent": "Rule change request sent",
+    "shareResultText": "{side} won on {size}×{size} Amazons (territory {diff})",
+    "localFlippedToast": "Board flipped"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -361,7 +369,15 @@ const messages = {
     "fatalReload": "重新載入",
     "ariaDifficulty": "難度",
     "ariaBoard": "亞馬遜棋盤",
-    "ariaMoveLog": "棋譜紀錄"
+    "ariaMoveLog": "棋譜紀錄",
+    "evalSpeedLabel": "評估深度",
+    "pvpOfflineUnavailable": "離線單檔不支援網路對戰，請改用線上版。",
+    "setupClearConfirm": "再按一次清空",
+    "pvpRulesSummary": "房規輔助：{assist}",
+    "pvpProposeAssist": "提議變更輔助",
+    "pvpRulesSent": "已送出房規變更請求",
+    "shareResultText": "{side} 在 {size}×{size} 亞馬遜棋獲勝（領地差 {diff}）",
+    "localFlippedToast": "已翻轉棋盤視角"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -542,7 +558,15 @@ const messages = {
     "fatalReload": "重新加载",
     "ariaDifficulty": "难度",
     "ariaBoard": "亚马逊棋盘",
-    "ariaMoveLog": "棋谱记录"
+    "ariaMoveLog": "棋谱记录",
+    "evalSpeedLabel": "评估深度",
+    "pvpOfflineUnavailable": "离线单文件不支持联机对战，请改用在线版。",
+    "setupClearConfirm": "再按一次清空",
+    "pvpRulesSummary": "房规辅助：{assist}",
+    "pvpProposeAssist": "提议变更辅助",
+    "pvpRulesSent": "已发送房规变更请求",
+    "shareResultText": "{side} 在 {size}×{size} 亚马逊棋获胜（领地差 {diff}）",
+    "localFlippedToast": "已翻转棋盘视角"
   },
   "ja": {
     "name": "日本語",
@@ -723,7 +747,15 @@ const messages = {
     "fatalReload": "再読み込み",
     "ariaDifficulty": "難易度",
     "ariaBoard": "アマゾンズ盤",
-    "ariaMoveLog": "棋譜"
+    "ariaMoveLog": "棋譜",
+    "evalSpeedLabel": "評価の深さ",
+    "pvpOfflineUnavailable": "オフライン版ではオンライン対戦を利用できません。オンライン版をご利用ください。",
+    "setupClearConfirm": "もう一度押して消去",
+    "pvpRulesSummary": "アシスト設定: {assist}",
+    "pvpProposeAssist": "設定変更を提案",
+    "pvpRulesSent": "ルール変更リクエストを送信しました",
+    "shareResultText": "{size}×{size} アマゾンズで{side}が勝利（領地差 {diff}）",
+    "localFlippedToast": "盤面を反転しました"
   },
   "ko": {
     "name": "한국어",
@@ -904,7 +936,15 @@ const messages = {
     "fatalReload": "새로고침",
     "ariaDifficulty": "난이도",
     "ariaBoard": "아마존스 보드",
-    "ariaMoveLog": "기보"
+    "ariaMoveLog": "기보",
+    "evalSpeedLabel": "평가 깊이",
+    "pvpOfflineUnavailable": "오프라인 파일에서는 온라인 대전이 지원되지 않습니다. 온라인 버전을 이용해 주세요.",
+    "setupClearConfirm": "한 번 더 눌러 초기화",
+    "pvpRulesSummary": "방 보조 설정: {assist}",
+    "pvpProposeAssist": "보조 변경 제안",
+    "pvpRulesSent": "규칙 변경 요청을 보냈습니다",
+    "shareResultText": "{size}×{size} 아마존스 {side} 승리 (영역 차 {diff})",
+    "localFlippedToast": "보드를 뒤집었습니다"
   },
   "es": {
     "name": "Español",
@@ -1085,7 +1125,15 @@ const messages = {
     "fatalReload": "Recargar",
     "ariaDifficulty": "Dificultad",
     "ariaBoard": "Tablero de Amazonas",
-    "ariaMoveLog": "Historial de jugadas"
+    "ariaMoveLog": "Historial de jugadas",
+    "evalSpeedLabel": "Profundidad de evaluación",
+    "pvpOfflineUnavailable": "El modo P2P en línea no está disponible sin conexión. Usa la versión en línea.",
+    "setupClearConfirm": "Pulsa de nuevo para limpiar",
+    "pvpRulesSummary": "Asistencia: {assist}",
+    "pvpProposeAssist": "Proponer asistencia",
+    "pvpRulesSent": "Solicitud de cambio enviada",
+    "shareResultText": "{side} ganó en Amazons {size}×{size} (territorio {diff})",
+    "localFlippedToast": "Tablero invertido"
   },
   "pt": {
     "name": "Português",
@@ -1266,7 +1314,15 @@ const messages = {
     "fatalReload": "Recarregar",
     "ariaDifficulty": "Dificuldade",
     "ariaBoard": "Tabuleiro de Amazonas",
-    "ariaMoveLog": "Histórico de lances"
+    "ariaMoveLog": "Histórico de lances",
+    "evalSpeedLabel": "Profundidade da avaliação",
+    "pvpOfflineUnavailable": "O P2P online não está disponível no arquivo offline. Use a versão online.",
+    "setupClearConfirm": "Toque novamente para limpar",
+    "pvpRulesSummary": "Assistência: {assist}",
+    "pvpProposeAssist": "Propor assistência",
+    "pvpRulesSent": "Solicitação de regra enviada",
+    "shareResultText": "{side} venceu em Amazons {size}×{size} (território {diff})",
+    "localFlippedToast": "Tabuleiro invertido"
   },
   "fr": {
     "name": "Français",
@@ -1447,7 +1503,15 @@ const messages = {
     "fatalReload": "Recharger",
     "ariaDifficulty": "Difficulté",
     "ariaBoard": "Plateau d’Amazones",
-    "ariaMoveLog": "Historique des coups"
+    "ariaMoveLog": "Historique des coups",
+    "evalSpeedLabel": "Profondeur d'évaluation",
+    "pvpOfflineUnavailable": "Le mode P2P en ligne est indisponible hors ligne. Utilisez la version en ligne.",
+    "setupClearConfirm": "Appuyez encore pour vider",
+    "pvpRulesSummary": "Aide de salle : {assist}",
+    "pvpProposeAssist": "Proposer l'aide",
+    "pvpRulesSent": "Demande de règle envoyée",
+    "shareResultText": "{side} a gagné sur Amazons {size}×{size} (territoire {diff})",
+    "localFlippedToast": "Plateau retourné"
   },
   "de": {
     "name": "Deutsch",
@@ -1628,7 +1692,15 @@ const messages = {
     "fatalReload": "Neu laden",
     "ariaDifficulty": "Schwierigkeit",
     "ariaBoard": "Amazonen-Brett",
-    "ariaMoveLog": "Zugverlauf"
+    "ariaMoveLog": "Zugverlauf",
+    "evalSpeedLabel": "Bewertungstiefe",
+    "pvpOfflineUnavailable": "Online-P2P ist in der Offline-Datei nicht verfügbar. Bitte nutze die Online-Version.",
+    "setupClearConfirm": "Erneut tippen zum Leeren",
+    "pvpRulesSummary": "Raum-Hilfe: {assist}",
+    "pvpProposeAssist": "Hilfe vorschlagen",
+    "pvpRulesSent": "Regeländerung angefragt",
+    "shareResultText": "{side} gewann auf {size}×{size} Amazons (Gebiet {diff})",
+    "localFlippedToast": "Brett gedreht"
   },
   "it": {
     "name": "Italiano",
@@ -1809,7 +1881,15 @@ const messages = {
     "fatalReload": "Ricarica",
     "ariaDifficulty": "Difficoltà",
     "ariaBoard": "Scacchiera Amazzoni",
-    "ariaMoveLog": "Cronologia mosse"
+    "ariaMoveLog": "Cronologia mosse",
+    "evalSpeedLabel": "Profondità valutazione",
+    "pvpOfflineUnavailable": "Il P2P online non è disponibile nel file offline. Usa la versione online.",
+    "setupClearConfirm": "Tocca di nuovo per svuotare",
+    "pvpRulesSummary": "Assistenza: {assist}",
+    "pvpProposeAssist": "Proponi assistenza",
+    "pvpRulesSent": "Richiesta regole inviata",
+    "shareResultText": "{side} ha vinto ad Amazons {size}×{size} (territorio {diff})",
+    "localFlippedToast": "Scacchiera capovolta"
   },
   "ru": {
     "name": "Русский",
@@ -1990,7 +2070,15 @@ const messages = {
     "fatalReload": "Перезагрузить",
     "ariaDifficulty": "Сложность",
     "ariaBoard": "Доска Амазонок",
-    "ariaMoveLog": "История ходов"
+    "ariaMoveLog": "История ходов",
+    "evalSpeedLabel": "Глубина оценки",
+    "pvpOfflineUnavailable": "Онлайн P2P недоступен в офлайн-файле. Используйте онлайн-версию.",
+    "setupClearConfirm": "Нажмите ещё раз для очистки",
+    "pvpRulesSummary": "Помощь: {assist}",
+    "pvpProposeAssist": "Предложить помощь",
+    "pvpRulesSent": "Запрос на изменение правил отправлен",
+    "shareResultText": "{side} победил в Амазонках {size}×{size} (территория {diff})",
+    "localFlippedToast": "Доска перевёрнута"
   },
   "tr": {
     "name": "Türkçe",
@@ -2171,7 +2259,15 @@ const messages = {
     "fatalReload": "Yeniden yükle",
     "ariaDifficulty": "Zorluk",
     "ariaBoard": "Amazonlar tahtası",
-    "ariaMoveLog": "Hamle geçmişi"
+    "ariaMoveLog": "Hamle geçmişi",
+    "evalSpeedLabel": "Değerlendirme derinliği",
+    "pvpOfflineUnavailable": "Çevrimdışı dosyada çevrimiçi P2P kullanılamaz. Lütfen çevrimiçi sürümü kullanın.",
+    "setupClearConfirm": "Temizlemek için tekrar dokunun",
+    "pvpRulesSummary": "Oda yardımı: {assist}",
+    "pvpProposeAssist": "Yardım öner",
+    "pvpRulesSent": "Kural değişikliği isteği gönderildi",
+    "shareResultText": "{side}, {size}×{size} Amazons oyununu kazandı (alan {diff})",
+    "localFlippedToast": "Tahta çevrildi"
   },
   "ar": {
     "name": "العربية",
@@ -2352,7 +2448,15 @@ const messages = {
     "fatalReload": "إعادة التحميل",
     "ariaDifficulty": "الصعوبة",
     "ariaBoard": "رقعة الأمازون",
-    "ariaMoveLog": "سجل النقلات"
+    "ariaMoveLog": "سجل النقلات",
+    "evalSpeedLabel": "عمق التقييم",
+    "pvpOfflineUnavailable": "اللعب عبر الإنترنت غير متاح في الملف غير المتصل. يرجى استخدام النسخة عبر الإنترنت.",
+    "setupClearConfirm": "انقر مرة أخرى للمسح",
+    "pvpRulesSummary": "مساعدة الغرفة: {assist}",
+    "pvpProposeAssist": "اقتراح المساعدة",
+    "pvpRulesSent": "تم إرسال طلب تغيير القواعد",
+    "shareResultText": "فاز {side} في أمازونز {size}×{size} (المساحة {diff})",
+    "localFlippedToast": "تم قلب الرقعة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2533,7 +2637,15 @@ const messages = {
     "fatalReload": "रीलोड करें",
     "ariaDifficulty": "कठिनाई",
     "ariaBoard": "अमेज़न्स बोर्ड",
-    "ariaMoveLog": "चाल इतिहास"
+    "ariaMoveLog": "चाल इतिहास",
+    "evalSpeedLabel": "मूल्यांकन गहराई",
+    "pvpOfflineUnavailable": "ऑफ़लाइन फ़ाइल में ऑनलाइन P2P उपलब्ध नहीं है। कृपया ऑनलाइन संस्करण का उपयोग करें।",
+    "setupClearConfirm": "साफ़ करने के लिए फिर से टैप करें",
+    "pvpRulesSummary": "रूम सहायता: {assist}",
+    "pvpProposeAssist": "सहायता प्रस्तावित करें",
+    "pvpRulesSent": "नियम परिवर्तन अनुरोध भेजा गया",
+    "shareResultText": "{side} ने {size}×{size} अमेज़न्स जीता (क्षेत्र {diff})",
+    "localFlippedToast": "बोर्ड पलटा गया"
   },
   "bn": {
     "name": "বাংলা",
@@ -2714,7 +2826,15 @@ const messages = {
     "fatalReload": "পুনরায় লোড",
     "ariaDifficulty": "কঠিন্য",
     "ariaBoard": "অ্যামাজনস বোর্ড",
-    "ariaMoveLog": "চালের ইতিহাস"
+    "ariaMoveLog": "চালের ইতিহাস",
+    "evalSpeedLabel": "মূল্যায়নের গভীরতা",
+    "pvpOfflineUnavailable": "অফলাইন ফাইলে অনলাইন P2P উপলব্ধ নয়। অনুগ্রহ করে অনলাইন সংস্করণ ব্যবহার করুন।",
+    "setupClearConfirm": "মুছতে আবার ট্যাপ করুন",
+    "pvpRulesSummary": "রুম সহায়তা: {assist}",
+    "pvpProposeAssist": "সহায়তা প্রস্তাব করুন",
+    "pvpRulesSent": "নিয়ম পরিবর্তনের অনুরোধ পাঠানো হয়েছে",
+    "shareResultText": "{side} {size}×{size} অ্যামাজনসে জয়ী (অঞ্চল {diff})",
+    "localFlippedToast": "বোর্ড উল্টানো হয়েছে"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2895,7 +3015,15 @@ const messages = {
     "fatalReload": "Muat ulang",
     "ariaDifficulty": "Tingkat kesulitan",
     "ariaBoard": "Papan Amazon",
-    "ariaMoveLog": "Riwayat langkah"
+    "ariaMoveLog": "Riwayat langkah",
+    "evalSpeedLabel": "Kedalaman evaluasi",
+    "pvpOfflineUnavailable": "P2P daring tidak tersedia di berkas luring. Silakan gunakan versi daring.",
+    "setupClearConfirm": "Ketuk lagi untuk mengosongkan",
+    "pvpRulesSummary": "Bantuan ruang: {assist}",
+    "pvpProposeAssist": "Usulkan bantuan",
+    "pvpRulesSent": "Permintaan perubahan aturan terkirim",
+    "shareResultText": "{side} menang di Amazons {size}×{size} (wilayah {diff})",
+    "localFlippedToast": "Papan dibalik"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3076,7 +3204,15 @@ const messages = {
     "fatalReload": "Tải lại",
     "ariaDifficulty": "Độ khó",
     "ariaBoard": "Bàn cờ Amazon",
-    "ariaMoveLog": "Lịch sử nước đi"
+    "ariaMoveLog": "Lịch sử nước đi",
+    "evalSpeedLabel": "Độ sâu đánh giá",
+    "pvpOfflineUnavailable": "Chơi P2P trực tuyến không khả dụng trong tệp ngoại tuyến. Hãy dùng bản trực tuyến.",
+    "setupClearConfirm": "Chạm lại để xóa sạch",
+    "pvpRulesSummary": "Hỗ trợ phòng: {assist}",
+    "pvpProposeAssist": "Đề xuất hỗ trợ",
+    "pvpRulesSent": "Đã gửi yêu cầu đổi luật",
+    "shareResultText": "{side} thắng Amazons {size}×{size} (lãnh thổ {diff})",
+    "localFlippedToast": "Đã lật bàn cờ"
   },
   "th": {
     "name": "ไทย",
@@ -3257,7 +3393,15 @@ const messages = {
     "fatalReload": "โหลดใหม่",
     "ariaDifficulty": "ระดับความยาก",
     "ariaBoard": "กระดานหมากแอมะซอน",
-    "ariaMoveLog": "ประวัติการเดิน"
+    "ariaMoveLog": "ประวัติการเดิน",
+    "evalSpeedLabel": "ความลึกการประเมิน",
+    "pvpOfflineUnavailable": "ไม่รองรับ P2P ออนไลน์ในไฟล์ออฟไลน์ โปรดใช้เวอร์ชันออนไลน์",
+    "setupClearConfirm": "แตะอีกครั้งเพื่อล้างกระดาน",
+    "pvpRulesSummary": "ตัวช่วยห้อง: {assist}",
+    "pvpProposeAssist": "เสนอเปลี่ยนตัวช่วย",
+    "pvpRulesSent": "ส่งคำขอเปลี่ยนกติกาแล้ว",
+    "shareResultText": "{side} ชนะ Amazons {size}×{size} (พื้นที่ {diff})",
+    "localFlippedToast": "กลับด้านกระดานแล้ว"
   }
 };
 

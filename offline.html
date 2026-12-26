@@ -313,6 +313,32 @@ button:active:not(:disabled) {
   gap: 6px;
 }
 
+.pvp-options-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.pvp-rules-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pvp-rules-summary {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.pvp-rules-row select {
+  min-height: 36px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 0 8px;
+}
+
 .pvp-opp-assist {
   font-size: 0.82rem;
   color: var(--muted);
@@ -356,13 +382,20 @@ button:active:not(:disabled) {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 8px;
-  height: 210px;
+  min-height: 44px;
+  max-height: 210px;
+  height: auto;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 3px;
   font-size: 0.86rem;
   font-variant-numeric: tabular-nums;
+}
+
+.move-log.is-empty {
+  padding: 10px 12px;
+  justify-content: center;
 }
 
 .move-row {
@@ -424,7 +457,7 @@ button:active:not(:disabled) {
 
 .eval-slot {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -920,21 +953,28 @@ dialog::backdrop {
   }
 
   .move-log {
-    height: 120px;
-  }
-
-  #language {
-    min-width: 0;
-    max-width: 126px;
+    max-height: 120px;
   }
 
   #levelSelect {
     min-width: 0;
-    max-width: 132px;
+    max-width: 148px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  #appTitle {
+    font-size: 1.04rem;
   }
 
   .top-controls {
-    width: 100%;
+    width: auto;
+    margin-left: auto;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
     justify-content: flex-end;
     gap: 5px;
   }
@@ -966,8 +1006,7 @@ dialog::backdrop {
       <div class="top-controls">
         <select id="levelSelect" aria-label="Difficulty" data-aria="ariaDifficulty"></select>
         <span id="pvpRoomBadge" class="pvp-badge" hidden></span>
-        <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Rules</button>
-        <select id="language" aria-label="Language" data-aria="language"></select>
+        <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Options</button>
         <button id="quickShareBtn" type="button" aria-label="Share" title="Share" data-aria="shareTitle" data-title="shareTitle" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 5l7 7-7 7"/>
@@ -1008,10 +1047,20 @@ dialog::backdrop {
 
         <div id="pvpOppAssistBar" class="pvp-opp-assist" hidden></div>
 
-        <div id="pvpResignBar" class="pvp-banner" hidden>
+        <div id="pvpResignBar" class="pvp-banner pvp-options-bar" hidden>
+          <div class="pvp-rules-row">
+            <span id="pvpRulesSummary" class="pvp-rules-summary"></span>
+            <select id="pvpLiveAssistSelect" aria-label="Computer assist" data-aria="assistLabel">
+              <option value="off" data-text="assistOff">Off</option>
+              <option value="both" data-text="assistBoth">Both sides</option>
+              <option value="white" data-text="assistWhite">White only</option>
+              <option value="black" data-text="assistBlack">Black only</option>
+            </select>
+            <button id="pvpProposeRulesBtn" type="button" class="small-btn" data-text="pvpProposeAssist">Propose assist</button>
+          </div>
           <div class="pvp-banner-actions">
             <button id="pvpBarResignBtn" type="button" class="small-btn danger-btn" data-text="pvpResign">Resign</button>
-            <button id="pvpBarCancelBtn" type="button" class="small-btn" data-text="cancel">Cancel</button>
+            <button id="pvpBarCancelBtn" type="button" class="small-btn" data-text="close">Close</button>
           </div>
         </div>
 
@@ -1039,11 +1088,6 @@ dialog::backdrop {
               <span class="btn-icon" aria-hidden="true">◎</span>
               <span class="btn-label" data-text="evaluate">Evaluate</span>
             </button>
-            <select id="evalSpeedSelect" class="eval-mini-sel" aria-label="Evaluation speed" data-aria="evaluate">
-              <option value="fast" data-text="evalFast">Fast</option>
-              <option value="deep" selected data-text="evalDeep">Deep</option>
-              <option value="ultra" data-text="evalUltra">Max</option>
-            </select>
           </div>
           <div id="bottomEndSlot" class="end-slot">
             <button id="newGameQuickBtn" type="button" aria-haspopup="dialog">
@@ -1132,10 +1176,6 @@ dialog::backdrop {
       <button id="modeSetupBtn" type="button" class="menu-item">
         <strong data-text="modeSetup">Endgame Setup</strong>
         <span data-text="setupDesc">Place queens and arrows freely to play or share</span>
-      </button>
-      <button id="modeIoBtn" type="button" class="menu-item">
-        <strong data-text="modeIo">Save / Load Record</strong>
-        <span data-text="ioDesc">Export, download .txt, or paste record to import</span>
       </button>
     </div>
     <div id="localAssistBox" class="dialog-section" hidden>
@@ -1284,6 +1324,12 @@ dialog::backdrop {
         <button id="shareCopyRecordBtn" type="button" class="small-btn" data-text="copyRecord">Copy record</button>
       </div>
     </div>
+    <div class="dialog-section">
+      <button id="modeIoBtn" type="button" class="menu-item">
+        <strong data-text="modeIo">Save / Load Record</strong>
+        <span data-text="ioDesc">Export, download .txt, or paste record to import</span>
+      </button>
+    </div>
   </dialog>
 
   <!-- Help Dialog -->
@@ -1300,6 +1346,18 @@ dialog::backdrop {
 
     <section class="help-group prefs-box">
       <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="form-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language" data-aria="language"></select>
+      </div>
+      <div class="form-row">
+        <label for="evalSpeedSelect" data-text="evalSpeedLabel">Evaluation depth</label>
+        <select id="evalSpeedSelect" aria-label="Evaluation depth" data-aria="evalSpeedLabel">
+          <option value="fast" data-text="evalFast">Fast</option>
+          <option value="deep" selected data-text="evalDeep">Deep</option>
+          <option value="ultra" data-text="evalUltra">Max</option>
+        </select>
+      </div>
       <label class="toggle-row">
         <span data-text="soundLabel">Sound effects</span>
         <input id="soundToggle" type="checkbox" checked>
@@ -1359,7 +1417,7 @@ SOFTWARE.</pre></details>
   </div>
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1544,7 +1602,15 @@ const messages = {
     "fatalReload": "Reload",
     "ariaDifficulty": "Difficulty",
     "ariaBoard": "Amazons board",
-    "ariaMoveLog": "Move history"
+    "ariaMoveLog": "Move history",
+    "evalSpeedLabel": "Evaluation depth",
+    "pvpOfflineUnavailable": "Online P2P is unavailable in the offline file. Please use the online version.",
+    "setupClearConfirm": "Tap again to clear",
+    "pvpRulesSummary": "Room assist: {assist}",
+    "pvpProposeAssist": "Propose assist",
+    "pvpRulesSent": "Rule change request sent",
+    "shareResultText": "{side} won on {size}×{size} Amazons (territory {diff})",
+    "localFlippedToast": "Board flipped"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1725,7 +1791,15 @@ const messages = {
     "fatalReload": "重新載入",
     "ariaDifficulty": "難度",
     "ariaBoard": "亞馬遜棋盤",
-    "ariaMoveLog": "棋譜紀錄"
+    "ariaMoveLog": "棋譜紀錄",
+    "evalSpeedLabel": "評估深度",
+    "pvpOfflineUnavailable": "離線單檔不支援網路對戰，請改用線上版。",
+    "setupClearConfirm": "再按一次清空",
+    "pvpRulesSummary": "房規輔助：{assist}",
+    "pvpProposeAssist": "提議變更輔助",
+    "pvpRulesSent": "已送出房規變更請求",
+    "shareResultText": "{side} 在 {size}×{size} 亞馬遜棋獲勝（領地差 {diff}）",
+    "localFlippedToast": "已翻轉棋盤視角"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1906,7 +1980,15 @@ const messages = {
     "fatalReload": "重新加载",
     "ariaDifficulty": "难度",
     "ariaBoard": "亚马逊棋盘",
-    "ariaMoveLog": "棋谱记录"
+    "ariaMoveLog": "棋谱记录",
+    "evalSpeedLabel": "评估深度",
+    "pvpOfflineUnavailable": "离线单文件不支持联机对战，请改用在线版。",
+    "setupClearConfirm": "再按一次清空",
+    "pvpRulesSummary": "房规辅助：{assist}",
+    "pvpProposeAssist": "提议变更辅助",
+    "pvpRulesSent": "已发送房规变更请求",
+    "shareResultText": "{side} 在 {size}×{size} 亚马逊棋获胜（领地差 {diff}）",
+    "localFlippedToast": "已翻转棋盘视角"
   },
   "ja": {
     "name": "日本語",
@@ -2087,7 +2169,15 @@ const messages = {
     "fatalReload": "再読み込み",
     "ariaDifficulty": "難易度",
     "ariaBoard": "アマゾンズ盤",
-    "ariaMoveLog": "棋譜"
+    "ariaMoveLog": "棋譜",
+    "evalSpeedLabel": "評価の深さ",
+    "pvpOfflineUnavailable": "オフライン版ではオンライン対戦を利用できません。オンライン版をご利用ください。",
+    "setupClearConfirm": "もう一度押して消去",
+    "pvpRulesSummary": "アシスト設定: {assist}",
+    "pvpProposeAssist": "設定変更を提案",
+    "pvpRulesSent": "ルール変更リクエストを送信しました",
+    "shareResultText": "{size}×{size} アマゾンズで{side}が勝利（領地差 {diff}）",
+    "localFlippedToast": "盤面を反転しました"
   },
   "ko": {
     "name": "한국어",
@@ -2268,7 +2358,15 @@ const messages = {
     "fatalReload": "새로고침",
     "ariaDifficulty": "난이도",
     "ariaBoard": "아마존스 보드",
-    "ariaMoveLog": "기보"
+    "ariaMoveLog": "기보",
+    "evalSpeedLabel": "평가 깊이",
+    "pvpOfflineUnavailable": "오프라인 파일에서는 온라인 대전이 지원되지 않습니다. 온라인 버전을 이용해 주세요.",
+    "setupClearConfirm": "한 번 더 눌러 초기화",
+    "pvpRulesSummary": "방 보조 설정: {assist}",
+    "pvpProposeAssist": "보조 변경 제안",
+    "pvpRulesSent": "규칙 변경 요청을 보냈습니다",
+    "shareResultText": "{size}×{size} 아마존스 {side} 승리 (영역 차 {diff})",
+    "localFlippedToast": "보드를 뒤집었습니다"
   },
   "es": {
     "name": "Español",
@@ -2449,7 +2547,15 @@ const messages = {
     "fatalReload": "Recargar",
     "ariaDifficulty": "Dificultad",
     "ariaBoard": "Tablero de Amazonas",
-    "ariaMoveLog": "Historial de jugadas"
+    "ariaMoveLog": "Historial de jugadas",
+    "evalSpeedLabel": "Profundidad de evaluación",
+    "pvpOfflineUnavailable": "El modo P2P en línea no está disponible sin conexión. Usa la versión en línea.",
+    "setupClearConfirm": "Pulsa de nuevo para limpiar",
+    "pvpRulesSummary": "Asistencia: {assist}",
+    "pvpProposeAssist": "Proponer asistencia",
+    "pvpRulesSent": "Solicitud de cambio enviada",
+    "shareResultText": "{side} ganó en Amazons {size}×{size} (territorio {diff})",
+    "localFlippedToast": "Tablero invertido"
   },
   "pt": {
     "name": "Português",
@@ -2630,7 +2736,15 @@ const messages = {
     "fatalReload": "Recarregar",
     "ariaDifficulty": "Dificuldade",
     "ariaBoard": "Tabuleiro de Amazonas",
-    "ariaMoveLog": "Histórico de lances"
+    "ariaMoveLog": "Histórico de lances",
+    "evalSpeedLabel": "Profundidade da avaliação",
+    "pvpOfflineUnavailable": "O P2P online não está disponível no arquivo offline. Use a versão online.",
+    "setupClearConfirm": "Toque novamente para limpar",
+    "pvpRulesSummary": "Assistência: {assist}",
+    "pvpProposeAssist": "Propor assistência",
+    "pvpRulesSent": "Solicitação de regra enviada",
+    "shareResultText": "{side} venceu em Amazons {size}×{size} (território {diff})",
+    "localFlippedToast": "Tabuleiro invertido"
   },
   "fr": {
     "name": "Français",
@@ -2811,7 +2925,15 @@ const messages = {
     "fatalReload": "Recharger",
     "ariaDifficulty": "Difficulté",
     "ariaBoard": "Plateau d’Amazones",
-    "ariaMoveLog": "Historique des coups"
+    "ariaMoveLog": "Historique des coups",
+    "evalSpeedLabel": "Profondeur d'évaluation",
+    "pvpOfflineUnavailable": "Le mode P2P en ligne est indisponible hors ligne. Utilisez la version en ligne.",
+    "setupClearConfirm": "Appuyez encore pour vider",
+    "pvpRulesSummary": "Aide de salle : {assist}",
+    "pvpProposeAssist": "Proposer l'aide",
+    "pvpRulesSent": "Demande de règle envoyée",
+    "shareResultText": "{side} a gagné sur Amazons {size}×{size} (territoire {diff})",
+    "localFlippedToast": "Plateau retourné"
   },
   "de": {
     "name": "Deutsch",
@@ -2992,7 +3114,15 @@ const messages = {
     "fatalReload": "Neu laden",
     "ariaDifficulty": "Schwierigkeit",
     "ariaBoard": "Amazonen-Brett",
-    "ariaMoveLog": "Zugverlauf"
+    "ariaMoveLog": "Zugverlauf",
+    "evalSpeedLabel": "Bewertungstiefe",
+    "pvpOfflineUnavailable": "Online-P2P ist in der Offline-Datei nicht verfügbar. Bitte nutze die Online-Version.",
+    "setupClearConfirm": "Erneut tippen zum Leeren",
+    "pvpRulesSummary": "Raum-Hilfe: {assist}",
+    "pvpProposeAssist": "Hilfe vorschlagen",
+    "pvpRulesSent": "Regeländerung angefragt",
+    "shareResultText": "{side} gewann auf {size}×{size} Amazons (Gebiet {diff})",
+    "localFlippedToast": "Brett gedreht"
   },
   "it": {
     "name": "Italiano",
@@ -3173,7 +3303,15 @@ const messages = {
     "fatalReload": "Ricarica",
     "ariaDifficulty": "Difficoltà",
     "ariaBoard": "Scacchiera Amazzoni",
-    "ariaMoveLog": "Cronologia mosse"
+    "ariaMoveLog": "Cronologia mosse",
+    "evalSpeedLabel": "Profondità valutazione",
+    "pvpOfflineUnavailable": "Il P2P online non è disponibile nel file offline. Usa la versione online.",
+    "setupClearConfirm": "Tocca di nuovo per svuotare",
+    "pvpRulesSummary": "Assistenza: {assist}",
+    "pvpProposeAssist": "Proponi assistenza",
+    "pvpRulesSent": "Richiesta regole inviata",
+    "shareResultText": "{side} ha vinto ad Amazons {size}×{size} (territorio {diff})",
+    "localFlippedToast": "Scacchiera capovolta"
   },
   "ru": {
     "name": "Русский",
@@ -3354,7 +3492,15 @@ const messages = {
     "fatalReload": "Перезагрузить",
     "ariaDifficulty": "Сложность",
     "ariaBoard": "Доска Амазонок",
-    "ariaMoveLog": "История ходов"
+    "ariaMoveLog": "История ходов",
+    "evalSpeedLabel": "Глубина оценки",
+    "pvpOfflineUnavailable": "Онлайн P2P недоступен в офлайн-файле. Используйте онлайн-версию.",
+    "setupClearConfirm": "Нажмите ещё раз для очистки",
+    "pvpRulesSummary": "Помощь: {assist}",
+    "pvpProposeAssist": "Предложить помощь",
+    "pvpRulesSent": "Запрос на изменение правил отправлен",
+    "shareResultText": "{side} победил в Амазонках {size}×{size} (территория {diff})",
+    "localFlippedToast": "Доска перевёрнута"
   },
   "tr": {
     "name": "Türkçe",
@@ -3535,7 +3681,15 @@ const messages = {
     "fatalReload": "Yeniden yükle",
     "ariaDifficulty": "Zorluk",
     "ariaBoard": "Amazonlar tahtası",
-    "ariaMoveLog": "Hamle geçmişi"
+    "ariaMoveLog": "Hamle geçmişi",
+    "evalSpeedLabel": "Değerlendirme derinliği",
+    "pvpOfflineUnavailable": "Çevrimdışı dosyada çevrimiçi P2P kullanılamaz. Lütfen çevrimiçi sürümü kullanın.",
+    "setupClearConfirm": "Temizlemek için tekrar dokunun",
+    "pvpRulesSummary": "Oda yardımı: {assist}",
+    "pvpProposeAssist": "Yardım öner",
+    "pvpRulesSent": "Kural değişikliği isteği gönderildi",
+    "shareResultText": "{side}, {size}×{size} Amazons oyununu kazandı (alan {diff})",
+    "localFlippedToast": "Tahta çevrildi"
   },
   "ar": {
     "name": "العربية",
@@ -3716,7 +3870,15 @@ const messages = {
     "fatalReload": "إعادة التحميل",
     "ariaDifficulty": "الصعوبة",
     "ariaBoard": "رقعة الأمازون",
-    "ariaMoveLog": "سجل النقلات"
+    "ariaMoveLog": "سجل النقلات",
+    "evalSpeedLabel": "عمق التقييم",
+    "pvpOfflineUnavailable": "اللعب عبر الإنترنت غير متاح في الملف غير المتصل. يرجى استخدام النسخة عبر الإنترنت.",
+    "setupClearConfirm": "انقر مرة أخرى للمسح",
+    "pvpRulesSummary": "مساعدة الغرفة: {assist}",
+    "pvpProposeAssist": "اقتراح المساعدة",
+    "pvpRulesSent": "تم إرسال طلب تغيير القواعد",
+    "shareResultText": "فاز {side} في أمازونز {size}×{size} (المساحة {diff})",
+    "localFlippedToast": "تم قلب الرقعة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3897,7 +4059,15 @@ const messages = {
     "fatalReload": "रीलोड करें",
     "ariaDifficulty": "कठिनाई",
     "ariaBoard": "अमेज़न्स बोर्ड",
-    "ariaMoveLog": "चाल इतिहास"
+    "ariaMoveLog": "चाल इतिहास",
+    "evalSpeedLabel": "मूल्यांकन गहराई",
+    "pvpOfflineUnavailable": "ऑफ़लाइन फ़ाइल में ऑनलाइन P2P उपलब्ध नहीं है। कृपया ऑनलाइन संस्करण का उपयोग करें।",
+    "setupClearConfirm": "साफ़ करने के लिए फिर से टैप करें",
+    "pvpRulesSummary": "रूम सहायता: {assist}",
+    "pvpProposeAssist": "सहायता प्रस्तावित करें",
+    "pvpRulesSent": "नियम परिवर्तन अनुरोध भेजा गया",
+    "shareResultText": "{side} ने {size}×{size} अमेज़न्स जीता (क्षेत्र {diff})",
+    "localFlippedToast": "बोर्ड पलटा गया"
   },
   "bn": {
     "name": "বাংলা",
@@ -4078,7 +4248,15 @@ const messages = {
     "fatalReload": "পুনরায় লোড",
     "ariaDifficulty": "কঠিন্য",
     "ariaBoard": "অ্যামাজনস বোর্ড",
-    "ariaMoveLog": "চালের ইতিহাস"
+    "ariaMoveLog": "চালের ইতিহাস",
+    "evalSpeedLabel": "মূল্যায়নের গভীরতা",
+    "pvpOfflineUnavailable": "অফলাইন ফাইলে অনলাইন P2P উপলব্ধ নয়। অনুগ্রহ করে অনলাইন সংস্করণ ব্যবহার করুন।",
+    "setupClearConfirm": "মুছতে আবার ট্যাপ করুন",
+    "pvpRulesSummary": "রুম সহায়তা: {assist}",
+    "pvpProposeAssist": "সহায়তা প্রস্তাব করুন",
+    "pvpRulesSent": "নিয়ম পরিবর্তনের অনুরোধ পাঠানো হয়েছে",
+    "shareResultText": "{side} {size}×{size} অ্যামাজনসে জয়ী (অঞ্চল {diff})",
+    "localFlippedToast": "বোর্ড উল্টানো হয়েছে"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4259,7 +4437,15 @@ const messages = {
     "fatalReload": "Muat ulang",
     "ariaDifficulty": "Tingkat kesulitan",
     "ariaBoard": "Papan Amazon",
-    "ariaMoveLog": "Riwayat langkah"
+    "ariaMoveLog": "Riwayat langkah",
+    "evalSpeedLabel": "Kedalaman evaluasi",
+    "pvpOfflineUnavailable": "P2P daring tidak tersedia di berkas luring. Silakan gunakan versi daring.",
+    "setupClearConfirm": "Ketuk lagi untuk mengosongkan",
+    "pvpRulesSummary": "Bantuan ruang: {assist}",
+    "pvpProposeAssist": "Usulkan bantuan",
+    "pvpRulesSent": "Permintaan perubahan aturan terkirim",
+    "shareResultText": "{side} menang di Amazons {size}×{size} (wilayah {diff})",
+    "localFlippedToast": "Papan dibalik"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4440,7 +4626,15 @@ const messages = {
     "fatalReload": "Tải lại",
     "ariaDifficulty": "Độ khó",
     "ariaBoard": "Bàn cờ Amazon",
-    "ariaMoveLog": "Lịch sử nước đi"
+    "ariaMoveLog": "Lịch sử nước đi",
+    "evalSpeedLabel": "Độ sâu đánh giá",
+    "pvpOfflineUnavailable": "Chơi P2P trực tuyến không khả dụng trong tệp ngoại tuyến. Hãy dùng bản trực tuyến.",
+    "setupClearConfirm": "Chạm lại để xóa sạch",
+    "pvpRulesSummary": "Hỗ trợ phòng: {assist}",
+    "pvpProposeAssist": "Đề xuất hỗ trợ",
+    "pvpRulesSent": "Đã gửi yêu cầu đổi luật",
+    "shareResultText": "{side} thắng Amazons {size}×{size} (lãnh thổ {diff})",
+    "localFlippedToast": "Đã lật bàn cờ"
   },
   "th": {
     "name": "ไทย",
@@ -4621,7 +4815,15 @@ const messages = {
     "fatalReload": "โหลดใหม่",
     "ariaDifficulty": "ระดับความยาก",
     "ariaBoard": "กระดานหมากแอมะซอน",
-    "ariaMoveLog": "ประวัติการเดิน"
+    "ariaMoveLog": "ประวัติการเดิน",
+    "evalSpeedLabel": "ความลึกการประเมิน",
+    "pvpOfflineUnavailable": "ไม่รองรับ P2P ออนไลน์ในไฟล์ออฟไลน์ โปรดใช้เวอร์ชันออนไลน์",
+    "setupClearConfirm": "แตะอีกครั้งเพื่อล้างกระดาน",
+    "pvpRulesSummary": "ตัวช่วยห้อง: {assist}",
+    "pvpProposeAssist": "เสนอเปลี่ยนตัวช่วย",
+    "pvpRulesSent": "ส่งคำขอเปลี่ยนกติกาแล้ว",
+    "shareResultText": "{side} ชนะ Amazons {size}×{size} (พื้นที่ {diff})",
+    "localFlippedToast": "กลับด้านกระดานแล้ว"
   }
 };
 
@@ -5378,6 +5580,44 @@ const AmazonsAI = (() => {
     }
   }
 
+  // Analyze per-cell territory ownership for board visualization
+  function analyzeTerritory(board, size) {
+    const len = size * size;
+    bfsQueen(board, size, WHITE, qDistW);
+    bfsQueen(board, size, BLACK, qDistB);
+    const owner = new Int8Array(len); // 1 = White, -1 = Black, 0 = contested/unreachable/occupied
+    const exclusive = new Uint8Array(len); // 1 = only one side can reach this empty square
+    let whiteTerr = 0, blackTerr = 0, whiteReach = 0, blackReach = 0, shared = 0;
+    for (let i = 0; i < len; i++) {
+      if (board[i] !== EMPTY) continue;
+      const dw = qDistW[i];
+      const db = qDistB[i];
+      const rw = dw < INF;
+      const rb = db < INF;
+      if (rw) whiteReach++;
+      if (rb) blackReach++;
+      if (rw && rb) shared++;
+      if (dw < db) {
+        owner[i] = 1;
+        whiteTerr++;
+        if (!rb) exclusive[i] = 1;
+      } else if (db < dw) {
+        owner[i] = -1;
+        blackTerr++;
+        if (!rw) exclusive[i] = 1;
+      }
+    }
+    return {
+      owner,
+      exclusive,
+      whiteTerr,
+      blackTerr,
+      whiteMoves: whiteReach,
+      blackMoves: blackReach,
+      separated: shared === 0
+    };
+  }
+
   // Analyze whether White and Black reachable territories are completely separated
   function analyzeSeparated(board, size, turn) {
     const len = size * size;
@@ -6047,6 +6287,7 @@ const AmazonsAI = (() => {
     clearTT,
     evaluate,
     analyzeSeparated,
+    analyzeTerritory,
     findImmediateWin,
     generateCandidates,
     scoreToWinRate,
@@ -7360,7 +7601,8 @@ const AmazonsApp = (() => {
   const E = AmazonsEngine;
   const AI = AmazonsAI;
   const CL = AmazonsClassics;
-  const PvP = typeof BoardPvP !== 'undefined' ? BoardPvP : {
+  const hasOnlinePvP = typeof BoardPvP !== 'undefined';
+  const PvP = hasOnlinePvP ? BoardPvP : {
     defaultRules: () => ({ undo: 'consent', assist: 'off', assistCap: 3 }),
     normalizeRules: r => r || { undo: 'consent', assist: 'off', assistCap: 3 },
     canUseAssist: (rules, side) => {
@@ -7411,6 +7653,9 @@ const AmazonsApp = (() => {
   let setupSize = 10;
   let setupTurn = WHITE;
   let setupTool = WHITE;
+  let setupClearArmed = false;
+  let setupClearTimer = null;
+  let localFlipped = false;
 
   // Study mode state
   let studyItem = null;
@@ -7503,10 +7748,24 @@ const AmazonsApp = (() => {
     }, 1800);
   }
 
+  function buildShareText() {
+    const cur = getActiveState();
+    if (mode !== 'setup' && (cur.winner !== 0 || pvpResignedBy)) {
+      const winSide = pvpResignedBy ? E.opponent(pvpResignedBy) : cur.winner;
+      const sideName = winSide === WHITE ? t('white') : t('black');
+      const terr = AI.analyzeTerritory(cur.board, cur.size);
+      const diffVal = winSide === WHITE ? (terr.whiteTerr - terr.blackTerr) : (terr.blackTerr - terr.whiteTerr);
+      const diffStr = diffVal >= 0 ? `+${diffVal}` : String(diffVal);
+      return t('shareResultText', { side: sideName, size: cur.size, diff: diffStr });
+    }
+    return t('title');
+  }
+
   function shareCurrentUrl(anchorEl) {
     const url = buildShareUrl();
+    const text = buildShareText();
     if (navigator.share && typeof navigator.share === 'function') {
-      navigator.share({ title: t('title'), text: t('title'), url }).catch(err => {
+      navigator.share({ title: t('title'), text, url }).catch(err => {
         if (err && err.name === 'AbortError') return;
         copyText(url, anchorEl);
       });
@@ -7872,11 +8131,20 @@ const AmazonsApp = (() => {
     const cur = getActiveState();
     const val = cur.board[cellIdx];
 
-    // Step 2: already picked from & to -> click arrow target
+    // Step 2: already picked from & to -> click arrow target or switch to another own queen
     if (selectedFrom >= 0 && selectedTo >= 0) {
       if (cellIdx === selectedTo) {
         // Cancel step 2 back to step 1
         selectedTo = -1;
+        renderBoard();
+        renderStatus();
+        return;
+      }
+      // Allow switching directly to another own queen (not selectedFrom, which is vacated and a legal arrow target)
+      if (val === cur.turn && cellIdx !== selectedFrom) {
+        selectedFrom = cellIdx;
+        selectedTo = -1;
+        playTap(440, 0.03);
         renderBoard();
         renderStatus();
         return;
@@ -7979,7 +8247,11 @@ const AmazonsApp = (() => {
     const total = 560;
     const boardPx = total - pad * 2;
     const cell = boardPx / size;
-    const flipped = (mode === 'solo' && humanSide === BLACK) || (mode === 'online' && pvpRole !== 'spectator' && pvpMySide === BLACK);
+    const flipped = (mode === 'solo' && humanSide === BLACK)
+      || (mode === 'local' && localFlipped)
+      || (mode === 'online' && pvpRole !== 'spectator' && pvpMySide === BLACK);
+    const showTerritory = !isSetup && (evalActive || cur.winner !== 0);
+    const territory = showTerritory ? AI.analyzeTerritory(cur.board, size) : null;
 
     function toScreen(r, c) {
       const sr = flipped ? (size - 1 - r) : r;
@@ -8020,6 +8292,19 @@ const AmazonsApp = (() => {
         });
         rect.addEventListener('click', () => handleCellClick(i));
         svg.appendChild(rect);
+
+        // Territory ownership overlay when evaluating or at endgame
+        if (territory && territory.owner[i] !== 0) {
+          const isW = territory.owner[i] === 1;
+          const isExcl = territory.exclusive[i] === 1;
+          svg.appendChild(svgEl('rect', {
+            x: x + 0.5, y: y + 0.5, width: cell - 1, height: cell - 1,
+            fill: isW
+              ? (isExcl ? 'rgba(56, 87, 74, 0.24)' : 'rgba(56, 87, 74, 0.14)')
+              : (isExcl ? 'rgba(155, 102, 58, 0.24)' : 'rgba(155, 102, 58, 0.14)'),
+            'pointer-events': 'none'
+          }));
+        }
 
         // Last move highlight
         if (last && last.type === 'move' && (i === last.from || i === last.to || i === last.arrow)) {
@@ -8084,6 +8369,17 @@ const AmazonsApp = (() => {
       });
       txRow.textContent = rankNum;
       svg.appendChild(txRow);
+    }
+
+    // Separated / endgame territory count badge in top margin
+    if (territory && (territory.separated || cur.winner !== 0)) {
+      const badge = svgEl('text', {
+        x: total / 2, y: 16,
+        'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': '600',
+        fill: 'var(--accent)', 'pointer-events': 'none'
+      });
+      badge.textContent = `W:${territory.whiteMoves} · B:${territory.blackMoves}`;
+      svg.appendChild(badge);
     }
 
     // Evaluation overlay arrows (best move queen trajectory + arrow shot)
@@ -8211,6 +8507,7 @@ const AmazonsApp = (() => {
     box.hidden = (mode === 'study' || mode === 'setup');
     if (box.hidden) return;
     box.textContent = '';
+    box.classList.toggle('is-empty', state.history.length === 0);
     if (state.history.length === 0) {
       const p = document.createElement('div');
       p.className = 'move-log-empty';
@@ -8288,8 +8585,15 @@ const AmazonsApp = (() => {
     $('pvpRulesBtn').hidden = !(inOnline && pvpRole !== 'spectator');
     if (inOnline) {
       const sc = pvpRole === 'host' ? pvpSession.spectatorCount() : 0;
-      $('pvpRoomBadge').textContent = `#${pvpSession.roomCode}` + (sc > 0 ? ` · 👁${sc}` : '');
+      $('pvpRoomBadge').textContent = `#${pvpSession.roomCode}` + (sc > 0 ? ` · +${sc}` : '');
     }
+    if ($('pvpRulesSummary')) {
+      $('pvpRulesSummary').textContent = t('pvpRulesSummary', { assist: t('assist_' + pvpRules.assist) });
+    }
+    if ($('pvpLiveAssistSelect') && document.activeElement !== $('pvpLiveAssistSelect')) {
+      $('pvpLiveAssistSelect').value = pvpRules.assist;
+    }
+    if (!inOnline && $('pvpResignBar')) $('pvpResignBar').hidden = true;
     const oppAssistBar = $('pvpOppAssistBar');
     if (oppAssistBar) {
       if (inOnline && pvpRules.assist !== 'off') {
@@ -8449,6 +8753,10 @@ const AmazonsApp = (() => {
   }
 
   function startOnlineSession(role, roomCode) {
+    if (!hasOnlinePvP) {
+      showToast(t('pvpOfflineUnavailable'));
+      return;
+    }
     closeOnlineSession();
     pvpRole = role;
     pvpMySide = role === 'host' ? WHITE : BLACK;
@@ -8646,6 +8954,8 @@ const AmazonsApp = (() => {
   }
 
   function openHelpDialog() {
+    if ($('language')) $('language').value = prefs.lang;
+    if ($('evalSpeedSelect')) $('evalSpeedSelect').value = prefs.evalSpeed;
     $('soundToggle').checked = prefs.sound;
     $('hintsToggle').checked = prefs.hints;
     $('themeSelect').value = prefs.theme;
@@ -8702,6 +9012,24 @@ const AmazonsApp = (() => {
         clearSelection();
         renderBoard();
         renderStatus();
+        return;
+      }
+      if (!typing && !anyDialogOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        if (mode === 'study' && studyItem) {
+          e.preventDefault();
+          stopStudyAuto();
+          goToStudyPly(studyPly + (e.key === 'ArrowLeft' ? -1 : 1));
+          return;
+        }
+        if ((mode === 'solo' || mode === 'local' || mode === 'online') && state.history.length > 0) {
+          e.preventDefault();
+          const curIdx = viewIndex === null ? state.history.length : viewIndex;
+          const nextIdx = Math.max(0, Math.min(state.history.length, curIdx + (e.key === 'ArrowLeft' ? -1 : 1)));
+          viewIndex = nextIdx === state.history.length ? null : nextIdx;
+          clearSelection();
+          renderAll();
+          if (evalActive) runEvaluation();
+        }
       }
     });
 
@@ -8770,8 +9098,15 @@ const AmazonsApp = (() => {
       if (evalActive) runEvaluation();
     });
 
-    $('swapBtn').addEventListener('click', () => {
+    $('swapBtn').addEventListener('click', e => {
       if (mode === 'online' || aiThinking) return;
+      if (mode === 'local') {
+        localFlipped = !localFlipped;
+        clearSelection();
+        renderAll();
+        showToast(t('localFlippedToast'), e.currentTarget);
+        return;
+      }
       humanSide = E.opponent(humanSide);
       clearSelection();
       saveGameState();
@@ -8851,8 +9186,12 @@ const AmazonsApp = (() => {
       renderAll();
     });
 
-    $('modeOnlineBtn').addEventListener('click', () => {
+    $('modeOnlineBtn').addEventListener('click', e => {
       $('menuDialog').close();
+      if (!hasOnlinePvP) {
+        showToast(t('pvpOfflineUnavailable'));
+        return;
+      }
       $('pvpSizeSelect').value = String(state.size);
       $('pvpPieToggle').checked = state.pieRule;
       $('pvpAssistSelect').value = pvpRules.assist;
@@ -8880,7 +9219,8 @@ const AmazonsApp = (() => {
     });
 
     $('modeIoBtn').addEventListener('click', () => {
-      $('menuDialog').close();
+      if ($('shareDialog').open) $('shareDialog').close();
+      if ($('menuDialog').open) $('menuDialog').close();
       $('ioTextArea').value = E.exportRecord(getActiveState());
       $('ioStatus').textContent = '';
       $('ioDialog').showModal();
@@ -8921,29 +9261,56 @@ const AmazonsApp = (() => {
     });
 
     // Setup controls
+    function disarmSetupClear() {
+      setupClearArmed = false;
+      clearTimeout(setupClearTimer);
+      const btn = $('setupClearBtn');
+      if (btn) {
+        btn.classList.remove('danger-btn');
+        btn.textContent = t('setupClear');
+      }
+    }
     $('setupSizeBtn').addEventListener('click', () => {
+      disarmSetupClear();
       const idx = C.VALID_SIZES.indexOf(setupSize);
       setupSize = C.VALID_SIZES[(idx + 1) % C.VALID_SIZES.length];
       setupBoard = E.createInitialBoard(setupSize);
       renderAll();
     });
     $('setupTurnBtn').addEventListener('click', () => {
+      disarmSetupClear();
       setupTurn = E.opponent(setupTurn);
       renderAll();
     });
     $('setupShareBtn').addEventListener('click', () => {
+      disarmSetupClear();
       const url = buildShareUrl();
       $('shareUrlText').textContent = url;
       renderQr($('shareQrBox'), url);
       $('shareDialog').showModal();
     });
-    $('toolWhiteBtn').addEventListener('click', () => { setupTool = WHITE; renderControls(); });
-    $('toolBlackBtn').addEventListener('click', () => { setupTool = BLACK; renderControls(); });
-    $('toolArrowBtn').addEventListener('click', () => { setupTool = ARROW; renderControls(); });
-    $('toolEraseBtn').addEventListener('click', () => { setupTool = EMPTY; renderControls(); });
-    $('setupStdBtn').addEventListener('click', () => { setupBoard = E.createInitialBoard(setupSize); renderBoard(); });
-    $('setupClearBtn').addEventListener('click', () => { setupBoard = new Uint8Array(setupSize * setupSize); renderBoard(); });
-    $('setupCancelBtn').addEventListener('click', () => { mode = 'solo'; renderAll(); });
+    $('toolWhiteBtn').addEventListener('click', () => { disarmSetupClear(); setupTool = WHITE; renderControls(); });
+    $('toolBlackBtn').addEventListener('click', () => { disarmSetupClear(); setupTool = BLACK; renderControls(); });
+    $('toolArrowBtn').addEventListener('click', () => { disarmSetupClear(); setupTool = ARROW; renderControls(); });
+    $('toolEraseBtn').addEventListener('click', () => { disarmSetupClear(); setupTool = EMPTY; renderControls(); });
+    $('setupStdBtn').addEventListener('click', () => { disarmSetupClear(); setupBoard = E.createInitialBoard(setupSize); renderBoard(); });
+    $('setupClearBtn').addEventListener('click', e => {
+      if (!setupBoard) return;
+      const hasAnyPiece = setupBoard.some(v => v !== EMPTY);
+      if (!hasAnyPiece) return;
+      if (!setupClearArmed) {
+        setupClearArmed = true;
+        e.currentTarget.classList.add('danger-btn');
+        e.currentTarget.textContent = t('setupClearConfirm');
+        clearTimeout(setupClearTimer);
+        setupClearTimer = setTimeout(disarmSetupClear, 3000);
+        return;
+      }
+      disarmSetupClear();
+      setupBoard = new Uint8Array(setupSize * setupSize);
+      renderBoard();
+    });
+    $('setupCancelBtn').addEventListener('click', () => { disarmSetupClear(); mode = 'solo'; renderAll(); });
     $('setupStartBtn').addEventListener('click', () => {
       const check = E.validateSetup(setupBoard, setupSize, setupTurn);
       if (!check.ok) {
@@ -9041,8 +9408,17 @@ const AmazonsApp = (() => {
       renderAll();
     });
     $('pvpRulesBtn').addEventListener('click', () => {
+      if ($('pvpLiveAssistSelect')) $('pvpLiveAssistSelect').value = pvpRules.assist;
       $('pvpResignBar').hidden = !$('pvpResignBar').hidden;
     });
+    if ($('pvpProposeRulesBtn')) {
+      $('pvpProposeRulesBtn').addEventListener('click', e => {
+        if (!pvpSession || !pvpSession.isConnected()) return;
+        const nextRules = PvP.normalizeRules({ ...pvpRules, assist: $('pvpLiveAssistSelect').value });
+        pvpSession.send({ t: 'rules_req', matchId: pvpMatchId, rules: nextRules });
+        showToast(t('pvpRulesSent'), e.currentTarget);
+      });
+    }
     $('pvpBarCancelBtn').addEventListener('click', () => { $('pvpResignBar').hidden = true; });
     $('pvpBarResignBtn').addEventListener('click', () => {
       $('pvpResignBar').hidden = true;

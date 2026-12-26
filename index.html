@@ -63,8 +63,7 @@
       <div class="top-controls">
         <select id="levelSelect" aria-label="Difficulty" data-aria="ariaDifficulty"></select>
         <span id="pvpRoomBadge" class="pvp-badge" hidden></span>
-        <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Rules</button>
-        <select id="language" aria-label="Language" data-aria="language"></select>
+        <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Options</button>
         <button id="quickShareBtn" type="button" aria-label="Share" title="Share" data-aria="shareTitle" data-title="shareTitle" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 5l7 7-7 7"/>
@@ -105,10 +104,20 @@
 
         <div id="pvpOppAssistBar" class="pvp-opp-assist" hidden></div>
 
-        <div id="pvpResignBar" class="pvp-banner" hidden>
+        <div id="pvpResignBar" class="pvp-banner pvp-options-bar" hidden>
+          <div class="pvp-rules-row">
+            <span id="pvpRulesSummary" class="pvp-rules-summary"></span>
+            <select id="pvpLiveAssistSelect" aria-label="Computer assist" data-aria="assistLabel">
+              <option value="off" data-text="assistOff">Off</option>
+              <option value="both" data-text="assistBoth">Both sides</option>
+              <option value="white" data-text="assistWhite">White only</option>
+              <option value="black" data-text="assistBlack">Black only</option>
+            </select>
+            <button id="pvpProposeRulesBtn" type="button" class="small-btn" data-text="pvpProposeAssist">Propose assist</button>
+          </div>
           <div class="pvp-banner-actions">
             <button id="pvpBarResignBtn" type="button" class="small-btn danger-btn" data-text="pvpResign">Resign</button>
-            <button id="pvpBarCancelBtn" type="button" class="small-btn" data-text="cancel">Cancel</button>
+            <button id="pvpBarCancelBtn" type="button" class="small-btn" data-text="close">Close</button>
           </div>
         </div>
 
@@ -136,11 +145,6 @@
               <span class="btn-icon" aria-hidden="true">◎</span>
               <span class="btn-label" data-text="evaluate">Evaluate</span>
             </button>
-            <select id="evalSpeedSelect" class="eval-mini-sel" aria-label="Evaluation speed" data-aria="evaluate">
-              <option value="fast" data-text="evalFast">Fast</option>
-              <option value="deep" selected data-text="evalDeep">Deep</option>
-              <option value="ultra" data-text="evalUltra">Max</option>
-            </select>
           </div>
           <div id="bottomEndSlot" class="end-slot">
             <button id="newGameQuickBtn" type="button" aria-haspopup="dialog">
@@ -229,10 +233,6 @@
       <button id="modeSetupBtn" type="button" class="menu-item">
         <strong data-text="modeSetup">Endgame Setup</strong>
         <span data-text="setupDesc">Place queens and arrows freely to play or share</span>
-      </button>
-      <button id="modeIoBtn" type="button" class="menu-item">
-        <strong data-text="modeIo">Save / Load Record</strong>
-        <span data-text="ioDesc">Export, download .txt, or paste record to import</span>
       </button>
     </div>
     <div id="localAssistBox" class="dialog-section" hidden>
@@ -381,6 +381,12 @@
         <button id="shareCopyRecordBtn" type="button" class="small-btn" data-text="copyRecord">Copy record</button>
       </div>
     </div>
+    <div class="dialog-section">
+      <button id="modeIoBtn" type="button" class="menu-item">
+        <strong data-text="modeIo">Save / Load Record</strong>
+        <span data-text="ioDesc">Export, download .txt, or paste record to import</span>
+      </button>
+    </div>
   </dialog>
 
   <!-- Help Dialog -->
@@ -397,6 +403,18 @@
 
     <section class="help-group prefs-box">
       <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="form-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language" data-aria="language"></select>
+      </div>
+      <div class="form-row">
+        <label for="evalSpeedSelect" data-text="evalSpeedLabel">Evaluation depth</label>
+        <select id="evalSpeedSelect" aria-label="Evaluation depth" data-aria="evalSpeedLabel">
+          <option value="fast" data-text="evalFast">Fast</option>
+          <option value="deep" selected data-text="evalDeep">Deep</option>
+          <option value="ultra" data-text="evalUltra">Max</option>
+        </select>
+      </div>
       <label class="toggle-row">
         <span data-text="soundLabel">Sound effects</span>
         <input id="soundToggle" type="checkbox" checked>
