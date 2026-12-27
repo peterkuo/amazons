@@ -22,7 +22,12 @@
   --accent-ink: #ffffff;
   --line: #d7d0c0;
   --border: var(--line);
+  --btn: #e7e2d5;
+  --banner-bg: #f5eedb;
+  --banner-border: #d7c38a;
   --danger: #a83c32;
+  --eval-bar-bg: #3b3730;
+  --eval-bar-fill: #f5f2ea;
   --sq-light: #efe6d2;
   --sq-dark: #dcc7a1;
   --sq-border: #bfa882;
@@ -204,6 +209,7 @@ button:active:not(:disabled) {
 }
 
 .board-wrap {
+  position: relative;
   width: 100%;
   max-width: 600px;
   aspect-ratio: 1 / 1;
@@ -217,10 +223,38 @@ button:active:not(:disabled) {
   justify-content: center;
 }
 
-@media (hover: hover) {
-  #boardSvg rect[data-cell]:hover {
-    filter: brightness(0.95);
-  }
+.eval-bar {
+  position: absolute;
+  left: -14px;
+  top: 8px;
+  bottom: 8px;
+  width: 10px;
+  border-radius: 999px;
+  background: var(--eval-bar-bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.eval-bar-fill {
+  width: 100%;
+  height: 50%;
+  background: var(--eval-bar-fill);
+  transition: height 0.22s ease, width 0.22s ease;
+}
+
+@keyframes evalPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.84); }
+}
+
+.is-thinking .btn-icon {
+  animation: evalPulse 0.9s ease-in-out infinite;
+  color: var(--accent);
 }
 
 #boardSvg {
@@ -229,7 +263,30 @@ button:active:not(:disabled) {
   display: block;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
+  touch-action: none;
+}
+
+.bg-dark #boardSvg {
+  filter: brightness(0.93);
+}
+
+.bg-dark .eval-chip.best {
+  background: rgba(125, 179, 150, 0.22);
+}
+
+.bg-dark select,
+.bg-dark input[type="text"],
+.bg-dark input[type="search"],
+.bg-dark textarea {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.bg-dark .pvp-banner {
+  background: var(--banner-bg);
+  border-color: var(--banner-border);
+  color: var(--ink);
 }
 
 .side-panel {
@@ -301,8 +358,8 @@ button:active:not(:disabled) {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
-  background: #f5eedb;
-  border: 1px solid #d7c38a;
+  background: var(--banner-bg);
+  border: 1px solid var(--banner-border);
   border-radius: var(--radius);
   flex-wrap: wrap;
   font-size: 0.86rem;
@@ -375,6 +432,134 @@ button:active:not(:disabled) {
   background: rgba(56, 87, 74, 0.14);
   color: var(--accent);
   font-weight: 600;
+}
+
+.review-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+}
+
+.review-strip-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.review-progress {
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-inline-end: auto;
+}
+
+.review-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-chart {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.review-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.review-item:hover {
+  border-color: var(--accent);
+}
+
+.review-drop {
+  color: var(--danger);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bg-theme-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bg-theme-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bg-swatches {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.bg-swatch {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  padding: 0;
+  cursor: pointer;
+}
+
+.bg-swatch[aria-checked="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bg-custom-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#bgCustomColor {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.share-challenge-row {
+  width: 100%;
+  font-size: 0.84rem;
+  padding-top: 4px;
 }
 
 .move-log {
@@ -942,32 +1127,47 @@ dialog::backdrop {
 }
 
 @media (max-width: 860px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+  .layout {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
 
-  .board-wrap {
-    max-width: min(100%, 520px);
-    padding: 5px;
-  }
-
-  .move-log {
-    max-height: 120px;
-  }
-
-  #levelSelect {
-    min-width: 0;
-    max-width: 148px;
+  .workspace, .side-panel {
+    display: contents;
+    flex: 0 0 auto;
   }
 
   .topbar {
-    flex-wrap: wrap;
-    gap: 6px;
+    order: 1;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    max-height: 52px;
+    gap: 4px;
+    padding: 0 2px;
+  }
+
+  .title-group {
+    flex-wrap: nowrap;
+    gap: 5px;
+    overflow: hidden;
   }
 
   #appTitle {
-    font-size: 1.04rem;
+    font-size: 0.98rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mode-badge,
+  .rule-tag,
+  .version-line {
+    display: none;
   }
 
   .top-controls {
@@ -976,7 +1176,148 @@ dialog::backdrop {
     flex-shrink: 0;
     flex-wrap: nowrap;
     justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .top-controls select,
+  .top-controls button {
+    min-height: 44px;
+  }
+
+  #levelSelect {
+    min-width: 0;
+    max-width: 118px;
+    padding: 0 6px;
+    font-size: 0.82rem;
+  }
+
+  .status-bar {
+    order: 2;
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    min-height: 30px;
+    gap: 4px;
+    flex-wrap: nowrap;
+    font-size: 0.82rem;
+  }
+
+  #statusText {
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .status-right {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .status-right .mini-pill {
+    min-height: 28px;
+    padding: 2px 8px;
+    font-size: 0.74rem;
+  }
+
+  #statusMeta {
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .board-stage {
+    order: 3;
+    flex: 0 0 auto;
+  }
+
+  .board-wrap {
+    max-width: min(100%, 48dvh);
+    padding: 4px;
+    border-radius: 10px;
+  }
+
+  .eval-bar {
+    left: 4px;
+    right: 4px;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 4px;
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .eval-bar-fill {
+    height: 100%;
+    width: 50%;
+  }
+
+  #pvpConsentBanner,
+  #pvpOppAssistBar,
+  #pvpResignBar,
+  #evalDetailBar,
+  #reviewStrip {
+    order: 4;
+    flex: 0 0 auto;
+  }
+
+  .move-log {
+    order: 5;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    padding: 5px 7px;
+  }
+
+  .action-bar {
+    order: 6;
+    flex: 0 0 auto;
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .move-slot,
+  .eval-slot,
+  .end-slot {
+    display: contents;
+  }
+
+  .action-bar button {
+    height: 48px;
+    min-height: 48px;
+    padding: 2px 1px;
+    flex-direction: column;
+    gap: 1px;
+    border-radius: 10px;
+    font-size: 0.68rem;
+    overflow: hidden;
+  }
+
+  .action-bar .btn-icon {
+    font-size: 1rem;
+    line-height: 1.05;
+  }
+
+  .action-bar .btn-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .setup-bar,
+  .study-bar {
+    order: 6;
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 6px;
     gap: 5px;
+    max-height: 42dvh;
+    overflow-y: auto;
   }
 
   .study-controls .btn-label {
@@ -1020,6 +1361,9 @@ dialog::backdrop {
     <div class="workspace">
       <section class="board-stage" aria-label="Amazons Board" data-aria="ariaBoard">
         <div id="boardWrap" class="board-wrap">
+          <div id="evalBar" class="eval-bar" hidden aria-hidden="true">
+            <div id="evalBarFill" class="eval-bar-fill"></div>
+          </div>
           <svg id="boardSvg" viewBox="0 0 560 560" role="application" aria-label="Amazons board" data-aria="ariaBoard"></svg>
         </div>
       </section>
@@ -1065,6 +1409,18 @@ dialog::backdrop {
         </div>
 
         <div id="evalDetailBar" class="eval-detail-bar" hidden></div>
+
+        <div id="reviewStrip" class="review-strip" hidden>
+          <div class="review-strip-head">
+            <button id="reviewMistakesBtn" type="button" class="mini-pill" data-text="reviewMistakesBtn">Review top 3 mistakes</button>
+            <span id="reviewProgress" class="review-progress" hidden></span>
+            <button id="reviewCloseBtn" type="button" class="mini-pill" hidden data-text="close">Close</button>
+          </div>
+          <div id="reviewResults" class="review-results" hidden>
+            <svg id="reviewChart" class="review-chart" viewBox="0 0 280 44" aria-hidden="true"></svg>
+            <div id="reviewList" class="review-list"></div>
+          </div>
+        </div>
 
         <div id="moveLog" class="move-log" aria-label="Move history" data-aria="ariaMoveLog"></div>
 
@@ -1149,6 +1505,98 @@ dialog::backdrop {
       </aside>
     </div>
   </main>
+
+  <!-- Help Dialog (first dialog for R111/R168 site.js guard) -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-close" aria-label="Close" data-aria="close">×</button>
+    </form>
+
+    <section class="help-group">
+      <p data-text="rulesText"></p>
+      <p data-text="evalHelpText"></p>
+      <p data-text="evalBarHelpText"></p>
+    </section>
+
+    <section class="help-group prefs-box">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="form-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language" data-aria="language"></select>
+      </div>
+      <div class="form-row">
+        <label for="evalSpeedSelect" data-text="evalSpeedLabel">Evaluation depth</label>
+        <select id="evalSpeedSelect" aria-label="Evaluation depth" data-aria="evalSpeedLabel">
+          <option value="fast" data-text="evalFast">Fast</option>
+          <option value="deep" selected data-text="evalDeep">Deep</option>
+          <option value="ultra" data-text="evalUltra">Max</option>
+        </select>
+      </div>
+      <label class="toggle-row">
+        <span data-text="soundLabel">Sound effects</span>
+        <input id="soundToggle" type="checkbox" checked>
+      </label>
+      <label class="toggle-row">
+        <span data-text="hintsLabel">Highlight legal targets</span>
+        <input id="hintsToggle" type="checkbox" checked>
+      </label>
+      <div class="form-row">
+        <label for="themeSelect" data-text="themeLabel">Board theme</label>
+        <select id="themeSelect">
+          <option value="paper" data-text="themePaper">Warm Paper</option>
+          <option value="sage" data-text="themeSage">Eye-Care Sage</option>
+        </select>
+      </div>
+      <div class="form-row bg-theme-row">
+        <span data-text="bgThemeLabel">Page background</span>
+        <div class="bg-theme-controls">
+          <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" data-aria="bgThemeLabel" aria-label="Page background">
+            <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" data-title="bgThemeWarm" title="Warm ivory" data-aria="bgThemeWarm" aria-label="Warm ivory" aria-checked="true" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" data-title="bgThemeParchment" title="Parchment" data-aria="bgThemeParchment" aria-label="Parchment" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" data-title="bgThemeSage" title="Sage green" data-aria="bgThemeSage" aria-label="Sage green" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" data-title="bgThemeSlate" title="Cool slate" data-aria="bgThemeSlate" aria-label="Cool slate" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" data-title="bgThemeWalnut" title="Study walnut" data-aria="bgThemeWalnut" aria-label="Study walnut" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" data-title="bgThemeCharcoal" title="Midnight charcoal" data-aria="bgThemeCharcoal" aria-label="Midnight charcoal" aria-checked="false" role="radio"></button>
+          </div>
+          <label class="bg-custom-wrap" data-title="bgThemeCustom" title="Custom color">
+            <input id="bgCustomColor" type="color" value="#f4f1e8" data-aria="bgThemeCustom" aria-label="Custom color">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer class="help-foot">
+      <div class="help-foot-meta">
+        <details dir="ltr" lang="en"><summary>MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <span>·</span>
+        <span dir="ltr">by TaiOne</span>
+      </div>
+      <a id="otherApps" class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps" data-aria="otherAppsAria" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
 
   <!-- Modes Menu Dialog -->
   <dialog id="menuDialog" aria-labelledby="menuTitle">
@@ -1323,6 +1771,10 @@ dialog::backdrop {
         <button id="shareCopyLinkBtn" type="button" class="small-btn" data-text="copyLink">Copy link</button>
         <button id="shareCopyRecordBtn" type="button" class="small-btn" data-text="copyRecord">Copy record</button>
       </div>
+      <label id="shareChallengeRow" class="toggle-row share-challenge-row" hidden>
+        <span data-text="shareChallengeLabel">Share as challenge (hide solution)</span>
+        <input id="shareChallengeCheck" type="checkbox">
+      </label>
     </div>
     <div class="dialog-section">
       <button id="modeIoBtn" type="button" class="menu-item">
@@ -1330,81 +1782,6 @@ dialog::backdrop {
         <span data-text="ioDesc">Export, download .txt, or paste record to import</span>
       </button>
     </div>
-  </dialog>
-
-  <!-- Help Dialog -->
-  <dialog id="helpDialog" aria-labelledby="guide">
-    <form method="dialog" class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="submit" class="icon-close" aria-label="Close" data-aria="close">×</button>
-    </form>
-
-    <section class="help-group">
-      <p data-text="rulesText"></p>
-      <p data-text="evalHelpText"></p>
-    </section>
-
-    <section class="help-group prefs-box">
-      <h3 data-text="prefsTitle">Preferences</h3>
-      <div class="form-row">
-        <label for="language" data-text="language">Language</label>
-        <select id="language" aria-label="Language" data-aria="language"></select>
-      </div>
-      <div class="form-row">
-        <label for="evalSpeedSelect" data-text="evalSpeedLabel">Evaluation depth</label>
-        <select id="evalSpeedSelect" aria-label="Evaluation depth" data-aria="evalSpeedLabel">
-          <option value="fast" data-text="evalFast">Fast</option>
-          <option value="deep" selected data-text="evalDeep">Deep</option>
-          <option value="ultra" data-text="evalUltra">Max</option>
-        </select>
-      </div>
-      <label class="toggle-row">
-        <span data-text="soundLabel">Sound effects</span>
-        <input id="soundToggle" type="checkbox" checked>
-      </label>
-      <label class="toggle-row">
-        <span data-text="hintsLabel">Highlight legal targets</span>
-        <input id="hintsToggle" type="checkbox" checked>
-      </label>
-      <div class="form-row">
-        <label for="themeSelect" data-text="themeLabel">Board theme</label>
-        <select id="themeSelect">
-          <option value="paper" data-text="themePaper">Warm Paper</option>
-          <option value="sage" data-text="themeSage">Eye-Care Sage</option>
-        </select>
-      </div>
-    </section>
-
-    <p data-text="fixedVersion"></p>
-
-    <footer class="help-foot">
-      <div class="help-foot-meta">
-        <details dir="ltr" lang="en"><summary>MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details>
-        <span>·</span>
-        <span dir="ltr">by TaiOne</span>
-      </div>
-      <a id="otherApps" class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps" data-aria="otherAppsAria" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
-    </footer>
   </dialog>
 
   <div id="fatalNotice" class="fatal-notice" role="alert" hidden>
@@ -1417,7 +1794,7 @@ SOFTWARE.</pre></details>
   </div>
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -1610,7 +1987,25 @@ const messages = {
     "pvpProposeAssist": "Propose assist",
     "pvpRulesSent": "Rule change request sent",
     "shareResultText": "{side} won on {size}×{size} Amazons (territory {diff})",
-    "localFlippedToast": "Board flipped"
+    "localFlippedToast": "Board flipped",
+    "evalBarHelpText": "The slim evaluation bar compares current position advantage. Against Lv.1–5 it reflects expected win rate vs. that level; in Lv.6, local 2P, study, or review it shows objective engine evaluation.",
+    "bgThemeLabel": "Page background",
+    "bgThemeWarm": "Warm ivory",
+    "bgThemeParchment": "Parchment",
+    "bgThemeSage": "Sage green",
+    "bgThemeSlate": "Cool slate",
+    "bgThemeWalnut": "Study walnut",
+    "bgThemeCharcoal": "Midnight charcoal",
+    "bgThemeCustom": "Custom color",
+    "reviewMistakesBtn": "Review top 3 mistakes",
+    "reviewNoMistakes": "No major mistakes found (all drops ≤ 2%).",
+    "reviewDropLabel": "Win rate drop -{drop}%",
+    "cat_mistakes": "Mistakes",
+    "mistakesEmpty": "No saved mistakes yet. Missed study guesses and post-game blunders appear here.",
+    "studyGuessGood": "Great alternative! (Book move: {move})",
+    "shareChallengeLabel": "Share as challenge (hide solution)",
+    "resignConfirm": "Tap again to resign",
+    "newGameConfirm": "Tap again to start a new game"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1799,7 +2194,25 @@ const messages = {
     "pvpProposeAssist": "提議變更輔助",
     "pvpRulesSent": "已送出房規變更請求",
     "shareResultText": "{side} 在 {size}×{size} 亞馬遜棋獲勝（領地差 {diff}）",
-    "localFlippedToast": "已翻轉棋盤視角"
+    "localFlippedToast": "已翻轉棋盤視角",
+    "evalBarHelpText": "細長勝率條顯示目前盤面優勢。單人對 Lv.1–5 時依對手實力換算預期勝率；對 Lv.6、雙人、打譜與覆盤顯示引擎客觀評估。",
+    "bgThemeLabel": "背景與功能區配色",
+    "bgThemeWarm": "暖米白",
+    "bgThemeParchment": "護眼羊皮紙",
+    "bgThemeSage": "護眼豆沙綠",
+    "bgThemeSlate": "霧藍冷灰",
+    "bgThemeWalnut": "書房深茶木",
+    "bgThemeCharcoal": "深夜炭墨",
+    "bgThemeCustom": "自訂顏色",
+    "reviewMistakesBtn": "覆盤找 3 大失誤",
+    "reviewNoMistakes": "未發現明顯失誤（單步跌幅均 ≤ 2%）。",
+    "reviewDropLabel": "勝率下跌 -{drop}%",
+    "cat_mistakes": "錯題本",
+    "mistakesEmpty": "尚無錯題紀錄。猜招答錯與賽後覆盤的失誤會自動收錄於此。",
+    "studyGuessGood": "好手同認！（原譜：{move}）",
+    "shareChallengeLabel": "分享挑戰題（隱藏解答）",
+    "resignConfirm": "再點一次確認認輸",
+    "newGameConfirm": "再點一次開始新局"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1988,7 +2401,25 @@ const messages = {
     "pvpProposeAssist": "提议变更辅助",
     "pvpRulesSent": "已发送房规变更请求",
     "shareResultText": "{side} 在 {size}×{size} 亚马逊棋获胜（领地差 {diff}）",
-    "localFlippedToast": "已翻转棋盘视角"
+    "localFlippedToast": "已翻转棋盘视角",
+    "evalBarHelpText": "细长胜率条显示当前盘面优势。单人对 Lv.1–5 时按对手实力换算预期胜率；对 Lv.6、双人、打谱与复盘显示引擎客观评估。",
+    "bgThemeLabel": "背景与功能区配色",
+    "bgThemeWarm": "暖米白",
+    "bgThemeParchment": "护眼羊皮纸",
+    "bgThemeSage": "护眼豆沙绿",
+    "bgThemeSlate": "雾蓝冷灰",
+    "bgThemeWalnut": "书房深茶木",
+    "bgThemeCharcoal": "深夜炭墨",
+    "bgThemeCustom": "自定义颜色",
+    "reviewMistakesBtn": "复盘找 3 大失误",
+    "reviewNoMistakes": "未发现明显失误（单步跌幅均 ≤ 2%）。",
+    "reviewDropLabel": "胜率下跌 -{drop}%",
+    "cat_mistakes": "错题本",
+    "mistakesEmpty": "尚无错题记录。猜招答错与赛后复盘的失误会自动收录于此。",
+    "studyGuessGood": "好手同认！（原谱：{move}）",
+    "shareChallengeLabel": "分享挑战题（隐藏解答）",
+    "resignConfirm": "再点一次确认认输",
+    "newGameConfirm": "再点一次开始新局"
   },
   "ja": {
     "name": "日本語",
@@ -2177,7 +2608,25 @@ const messages = {
     "pvpProposeAssist": "設定変更を提案",
     "pvpRulesSent": "ルール変更リクエストを送信しました",
     "shareResultText": "{size}×{size} アマゾンズで{side}が勝利（領地差 {diff}）",
-    "localFlippedToast": "盤面を反転しました"
+    "localFlippedToast": "盤面を反転しました",
+    "evalBarHelpText": "評価バーは現在の優位度を示します。Lv.1–5戦では相手レベル別の期待勝率、Lv.6・2人・棋譜検討では客観評価を表示します。",
+    "bgThemeLabel": "背景とUI配色",
+    "bgThemeWarm": "アイボリー",
+    "bgThemeParchment": "パーチメント",
+    "bgThemeSage": "セージグリーン",
+    "bgThemeSlate": "スレートブルー",
+    "bgThemeWalnut": "ウォールナット",
+    "bgThemeCharcoal": "チャコール",
+    "bgThemeCustom": "カスタム色",
+    "reviewMistakesBtn": "大きな悪手3つを抽出",
+    "reviewNoMistakes": "大きな悪手はありません（低下 ≤ 2%）。",
+    "reviewDropLabel": "勝率低下 -{drop}%",
+    "cat_mistakes": "ミス集",
+    "mistakesEmpty": "保存されたミスはまだありません。",
+    "studyGuessGood": "好手！（元の手順: {move}）",
+    "shareChallengeLabel": "問題として共有（解答を隠す）",
+    "resignConfirm": "もう一度押して投了",
+    "newGameConfirm": "もう一度押して新規対局"
   },
   "ko": {
     "name": "한국어",
@@ -2366,7 +2815,25 @@ const messages = {
     "pvpProposeAssist": "보조 변경 제안",
     "pvpRulesSent": "규칙 변경 요청을 보냈습니다",
     "shareResultText": "{size}×{size} 아마존스 {side} 승리 (영역 차 {diff})",
-    "localFlippedToast": "보드를 뒤집었습니다"
+    "localFlippedToast": "보드를 뒤집었습니다",
+    "evalBarHelpText": "평가 막대는 현재 형세 우위를 보여줍니다. Lv.1–5에서는 상대 수준별 예상 승률, Lv.6·2인·기보 연구에서는 객관적 평가를 표시합니다.",
+    "bgThemeLabel": "배경 및 패널 색상",
+    "bgThemeWarm": "웜 아이보리",
+    "bgThemeParchment": "양피지",
+    "bgThemeSage": "세이지 그린",
+    "bgThemeSlate": "쿨 슬레이트",
+    "bgThemeWalnut": "월넛 다크",
+    "bgThemeCharcoal": "차콜 다크",
+    "bgThemeCustom": "사용자 지정",
+    "reviewMistakesBtn": "주요 실수 3개 복기",
+    "reviewNoMistakes": "큰 실수가 없습니다(하락 ≤ 2%).",
+    "reviewDropLabel": "승률 하락 -{drop}%",
+    "cat_mistakes": "오답노트",
+    "mistakesEmpty": "저장된 실수가 아직 없습니다.",
+    "studyGuessGood": "좋은 수! (원보: {move})",
+    "shareChallengeLabel": "문제 링크 공유 (정답 숨김)",
+    "resignConfirm": "한 번 더 눌러 기권",
+    "newGameConfirm": "한 번 더 눌러 새 게임"
   },
   "es": {
     "name": "Español",
@@ -2555,7 +3022,25 @@ const messages = {
     "pvpProposeAssist": "Proponer asistencia",
     "pvpRulesSent": "Solicitud de cambio enviada",
     "shareResultText": "{side} ganó en Amazons {size}×{size} (territorio {diff})",
-    "localFlippedToast": "Tablero invertido"
+    "localFlippedToast": "Tablero invertido",
+    "evalBarHelpText": "La barra de evaluación muestra la ventaja actual. Contra Nv.1–5 refleja la tasa esperada; en Nv.6, 2P y estudio muestra la evaluación objetiva.",
+    "bgThemeLabel": "Fondo de página",
+    "bgThemeWarm": "Marfil cálido",
+    "bgThemeParchment": "Pergamino",
+    "bgThemeSage": "Verde salvia",
+    "bgThemeSlate": "Gris pizarra",
+    "bgThemeWalnut": "Nogal oscuro",
+    "bgThemeCharcoal": "Carbón nocturno",
+    "bgThemeCustom": "Color personalizado",
+    "reviewMistakesBtn": "Revisar 3 errores clave",
+    "reviewNoMistakes": "Sin errores graves (caídas ≤ 2%).",
+    "reviewDropLabel": "Caída -{drop}%",
+    "cat_mistakes": "Errores",
+    "mistakesEmpty": "Aún no hay errores guardados.",
+    "studyGuessGood": "¡Buena alternativa! (Libro: {move})",
+    "shareChallengeLabel": "Compartir reto (ocultar solución)",
+    "resignConfirm": "Toca otra vez para rendirte",
+    "newGameConfirm": "Toca otra vez para nueva partida"
   },
   "pt": {
     "name": "Português",
@@ -2744,7 +3229,25 @@ const messages = {
     "pvpProposeAssist": "Propor assistência",
     "pvpRulesSent": "Solicitação de regra enviada",
     "shareResultText": "{side} venceu em Amazons {size}×{size} (território {diff})",
-    "localFlippedToast": "Tabuleiro invertido"
+    "localFlippedToast": "Tabuleiro invertido",
+    "evalBarHelpText": "A barra de avaliação mostra a vantagem atual. Contra Nv.1–5 reflete a expectativa; em Nv.6, 2J e estudo mostra a avaliação objetiva.",
+    "bgThemeLabel": "Fundo da página",
+    "bgThemeWarm": "Marfim quente",
+    "bgThemeParchment": "Pergaminho",
+    "bgThemeSage": "Verde sálvia",
+    "bgThemeSlate": "Ardósia fria",
+    "bgThemeWalnut": "Nogueira escura",
+    "bgThemeCharcoal": "Carvão noturno",
+    "bgThemeCustom": "Cor personalizada",
+    "reviewMistakesBtn": "Rever 3 maiores erros",
+    "reviewNoMistakes": "Sem erros graves (quedas ≤ 2%).",
+    "reviewDropLabel": "Queda -{drop}%",
+    "cat_mistakes": "Erros",
+    "mistakesEmpty": "Nenhum erro salvo ainda.",
+    "studyGuessGood": "Boa alternativa! (Original: {move})",
+    "shareChallengeLabel": "Compartilhar desafio (ocultar solução)",
+    "resignConfirm": "Toque novamente para desistir",
+    "newGameConfirm": "Toque novamente para novo jogo"
   },
   "fr": {
     "name": "Français",
@@ -2933,7 +3436,25 @@ const messages = {
     "pvpProposeAssist": "Proposer l'aide",
     "pvpRulesSent": "Demande de règle envoyée",
     "shareResultText": "{side} a gagné sur Amazons {size}×{size} (territoire {diff})",
-    "localFlippedToast": "Plateau retourné"
+    "localFlippedToast": "Plateau retourné",
+    "evalBarHelpText": "La barre d’évaluation montre l’avantage actuel. Face aux Nv.1–5 elle reflète le taux attendu ; en Nv.6, 2J et étude elle affiche l’évaluation objective.",
+    "bgThemeLabel": "Arrière-plan",
+    "bgThemeWarm": "Ivoire chaud",
+    "bgThemeParchment": "Parchemin",
+    "bgThemeSage": "Vert sauge",
+    "bgThemeSlate": "Ardoise douce",
+    "bgThemeWalnut": "Noyer sombre",
+    "bgThemeCharcoal": "Charbon nuit",
+    "bgThemeCustom": "Couleur personnalisée",
+    "reviewMistakesBtn": "Analyser 3 erreurs clés",
+    "reviewNoMistakes": "Aucune grosse erreur (baisse ≤ 2%).",
+    "reviewDropLabel": "Baisse -{drop}%",
+    "cat_mistakes": "Erreurs",
+    "mistakesEmpty": "Aucune erreur enregistrée.",
+    "studyGuessGood": "Bonne alternative ! (Coup : {move})",
+    "shareChallengeLabel": "Partager en défi (cacher la solution)",
+    "resignConfirm": "Appuyer encore pour abandonner",
+    "newGameConfirm": "Appuyer encore pour nouvelle partie"
   },
   "de": {
     "name": "Deutsch",
@@ -3122,7 +3643,25 @@ const messages = {
     "pvpProposeAssist": "Hilfe vorschlagen",
     "pvpRulesSent": "Regeländerung angefragt",
     "shareResultText": "{side} gewann auf {size}×{size} Amazons (Gebiet {diff})",
-    "localFlippedToast": "Brett gedreht"
+    "localFlippedToast": "Brett gedreht",
+    "evalBarHelpText": "Die Bewertungsleiste zeigt den aktuellen Vorteil. Gegen Lv.1–5 zeigt sie die erwartete Gewinnchance; in Lv.6, 2P und Studium die objektive Engine-Wertung.",
+    "bgThemeLabel": "Seitenhintergrund",
+    "bgThemeWarm": "Warmes Elfenbein",
+    "bgThemeParchment": "Pergament",
+    "bgThemeSage": "Salbeigrün",
+    "bgThemeSlate": "Schiefergrau",
+    "bgThemeWalnut": "Nussbaum dunkel",
+    "bgThemeCharcoal": "Anthrazit",
+    "bgThemeCustom": "Eigene Farbe",
+    "reviewMistakesBtn": "Top-3-Fehler prüfen",
+    "reviewNoMistakes": "Keine großen Fehler (Rückgang ≤ 2%).",
+    "reviewDropLabel": "Verlust -{drop}%",
+    "cat_mistakes": "Fehler",
+    "mistakesEmpty": "Noch keine gespeicherten Fehler.",
+    "studyGuessGood": "Gute Alternative! (Buchzug: {move})",
+    "shareChallengeLabel": "Als Rätsel teilen (Lösung verbergen)",
+    "resignConfirm": "Nochmal tippen zum Aufgeben",
+    "newGameConfirm": "Nochmal tippen für neues Spiel"
   },
   "it": {
     "name": "Italiano",
@@ -3311,7 +3850,25 @@ const messages = {
     "pvpProposeAssist": "Proponi assistenza",
     "pvpRulesSent": "Richiesta regole inviata",
     "shareResultText": "{side} ha vinto ad Amazons {size}×{size} (territorio {diff})",
-    "localFlippedToast": "Scacchiera capovolta"
+    "localFlippedToast": "Scacchiera capovolta",
+    "evalBarHelpText": "La barra di valutazione mostra il vantaggio attuale. Contro Lv.1–5 riflette la probabilità attesa; in Lv.6, 2G e studio mostra la valutazione oggettiva.",
+    "bgThemeLabel": "Sfondo pagina",
+    "bgThemeWarm": "Avorio caldo",
+    "bgThemeParchment": "Pergamena",
+    "bgThemeSage": "Verde salvia",
+    "bgThemeSlate": "Ardesia",
+    "bgThemeWalnut": "Noce scuro",
+    "bgThemeCharcoal": "Carbone",
+    "bgThemeCustom": "Colore personalizzato",
+    "reviewMistakesBtn": "Rivedi 3 errori chiave",
+    "reviewNoMistakes": "Nessun errore grave (cali ≤ 2%).",
+    "reviewDropLabel": "Calo -{drop}%",
+    "cat_mistakes": "Errori",
+    "mistakesEmpty": "Nessun errore salvato.",
+    "studyGuessGood": "Ottima alternativa! (Libro: {move})",
+    "shareChallengeLabel": "Condividi sfida (nascondi soluzione)",
+    "resignConfirm": "Tocca ancora per arrenderti",
+    "newGameConfirm": "Tocca ancora per nuova partita"
   },
   "ru": {
     "name": "Русский",
@@ -3500,7 +4057,25 @@ const messages = {
     "pvpProposeAssist": "Предложить помощь",
     "pvpRulesSent": "Запрос на изменение правил отправлен",
     "shareResultText": "{side} победил в Амазонках {size}×{size} (территория {diff})",
-    "localFlippedToast": "Доска перевёрнута"
+    "localFlippedToast": "Доска перевёрнута",
+    "evalBarHelpText": "Полоса оценки показывает текущий перевес. Против Ур.1–5 отражает ожидаемый шанс; в Ур.6, 2И и разборе — объективную оценку.",
+    "bgThemeLabel": "Фон страницы",
+    "bgThemeWarm": "Тёплая слоновая кость",
+    "bgThemeParchment": "Пергамент",
+    "bgThemeSage": "Шалфейный",
+    "bgThemeSlate": "Холодный сланец",
+    "bgThemeWalnut": "Тёмный орех",
+    "bgThemeCharcoal": "Ночной уголь",
+    "bgThemeCustom": "Свой цвет",
+    "reviewMistakesBtn": "Разобрать 3 ошибки",
+    "reviewNoMistakes": "Грубых ошибок нет (падение ≤ 2%).",
+    "reviewDropLabel": "Падение -{drop}%",
+    "cat_mistakes": "Ошибки",
+    "mistakesEmpty": "Сохранённых ошибок пока нет.",
+    "studyGuessGood": "Хорошая альтернатива! (В партии: {move})",
+    "shareChallengeLabel": "Поделиться задачей (без ответа)",
+    "resignConfirm": "Нажмите ещё раз, чтобы сдаться",
+    "newGameConfirm": "Нажмите ещё раз для новой партии"
   },
   "tr": {
     "name": "Türkçe",
@@ -3689,7 +4264,25 @@ const messages = {
     "pvpProposeAssist": "Yardım öner",
     "pvpRulesSent": "Kural değişikliği isteği gönderildi",
     "shareResultText": "{side}, {size}×{size} Amazons oyununu kazandı (alan {diff})",
-    "localFlippedToast": "Tahta çevrildi"
+    "localFlippedToast": "Tahta çevrildi",
+    "evalBarHelpText": "Değerlendirme çubuğu güncel üstünlüğü gösterir. Sv.1–5’te beklenen kazanma oranını; Sv.6, 2O ve çalışmada nesnel motor değerlendirmesini gösterir.",
+    "bgThemeLabel": "Sayfa arka planı",
+    "bgThemeWarm": "Sıcak fildişi",
+    "bgThemeParchment": "Parşömen",
+    "bgThemeSage": "Adaçayı yeşili",
+    "bgThemeSlate": "Soğuk arduvaz",
+    "bgThemeWalnut": "Koyu ceviz",
+    "bgThemeCharcoal": "Gece kömürü",
+    "bgThemeCustom": "Özel renk",
+    "reviewMistakesBtn": "İlk 3 hatayı incele",
+    "reviewNoMistakes": "Büyük hata yok (düşüş ≤ %2).",
+    "reviewDropLabel": "Düşüş -%{drop}",
+    "cat_mistakes": "Hatalar",
+    "mistakesEmpty": "Henüz kayıtlı hata yok.",
+    "studyGuessGood": "İyi alternatif! (Kitap: {move})",
+    "shareChallengeLabel": "Meydan okuma paylaş (çözümü gizle)",
+    "resignConfirm": "Çekilmek için tekrar dokun",
+    "newGameConfirm": "Yeni oyun için tekrar dokun"
   },
   "ar": {
     "name": "العربية",
@@ -3878,7 +4471,25 @@ const messages = {
     "pvpProposeAssist": "اقتراح المساعدة",
     "pvpRulesSent": "تم إرسال طلب تغيير القواعد",
     "shareResultText": "فاز {side} في أمازونز {size}×{size} (المساحة {diff})",
-    "localFlippedToast": "تم قلب الرقعة"
+    "localFlippedToast": "تم قلب الرقعة",
+    "evalBarHelpText": "يوضح شريط التقييم أفضلية الموقف الحالي. ضد المستويات 1–5 يعكس نسبة الفوز المتوقعة؛ وفي المستوى 6 واللعب الثنائي والدراسة يعرض التقييم الموضوعي.",
+    "bgThemeLabel": "خلفية الصفحة",
+    "bgThemeWarm": "عاجي دافئ",
+    "bgThemeParchment": "رق قديم",
+    "bgThemeSage": "أخضر مريمي",
+    "bgThemeSlate": "رمادي أردوازي",
+    "bgThemeWalnut": "جوز داكن",
+    "bgThemeCharcoal": "فحمي ليلي",
+    "bgThemeCustom": "لون مخصص",
+    "reviewMistakesBtn": "مراجعة أكبر 3 أخطاء",
+    "reviewNoMistakes": "لا توجد أخطاء كبيرة (الهبوط ≤ 2%).",
+    "reviewDropLabel": "انخفاض -{drop}%",
+    "cat_mistakes": "الأخطاء",
+    "mistakesEmpty": "لا توجد أخطاء محفوظة بعد.",
+    "studyGuessGood": "بديل ممتاز! (النقلة الأصلية: {move})",
+    "shareChallengeLabel": "مشاركة كتحدٍ (إخفاء الحل)",
+    "resignConfirm": "اضغط مرة أخرى للاستسلام",
+    "newGameConfirm": "اضغط مرة أخرى لبدء لعبة جديدة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4067,7 +4678,25 @@ const messages = {
     "pvpProposeAssist": "सहायता प्रस्तावित करें",
     "pvpRulesSent": "नियम परिवर्तन अनुरोध भेजा गया",
     "shareResultText": "{side} ने {size}×{size} अमेज़न्स जीता (क्षेत्र {diff})",
-    "localFlippedToast": "बोर्ड पलटा गया"
+    "localFlippedToast": "बोर्ड पलटा गया",
+    "evalBarHelpText": "मूल्यांकन पट्टी वर्तमान बढ़त दिखाती है। स्तर 1–5 के विरुद्ध अपेक्षित जीत दर और स्तर 6, 2P व अध्ययन में निष्पक्ष मूल्यांकन दिखता है।",
+    "bgThemeLabel": "पृष्ठभूमि रंग",
+    "bgThemeWarm": "गर्म हाथीदांत",
+    "bgThemeParchment": "पार्चमेंट",
+    "bgThemeSage": "सेज हरा",
+    "bgThemeSlate": "स्लेट नीला",
+    "bgThemeWalnut": "गहरा अखरोट",
+    "bgThemeCharcoal": "चारकोल डार्क",
+    "bgThemeCustom": "कस्टम रंग",
+    "reviewMistakesBtn": "शीर्ष 3 गलतियाँ देखें",
+    "reviewNoMistakes": "कोई बड़ी गलती नहीं मिली (गिरावट ≤ 2%)।",
+    "reviewDropLabel": "गिरावट -{drop}%",
+    "cat_mistakes": "गलतियाँ",
+    "mistakesEmpty": "अभी कोई सहेजी गई गलती नहीं है।",
+    "studyGuessGood": "बढ़िया विकल्प! (मूल चाल: {move})",
+    "shareChallengeLabel": "चुनौती के रूप में साझा करें (हल छिपाएँ)",
+    "resignConfirm": "हार मानने के लिए फिर टैप करें",
+    "newGameConfirm": "नई बाज़ी के लिए फिर टैप करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -4256,7 +4885,25 @@ const messages = {
     "pvpProposeAssist": "সহায়তা প্রস্তাব করুন",
     "pvpRulesSent": "নিয়ম পরিবর্তনের অনুরোধ পাঠানো হয়েছে",
     "shareResultText": "{side} {size}×{size} অ্যামাজনসে জয়ী (অঞ্চল {diff})",
-    "localFlippedToast": "বোর্ড উল্টানো হয়েছে"
+    "localFlippedToast": "বোর্ড উল্টানো হয়েছে",
+    "evalBarHelpText": "মূল্যায়ন বার বর্তমান সুবিধা দেখায়। Lv.1–5 এর বিপক্ষে প্রত্যাশিত জয়ের হার এবং Lv.6, 2P ও অধ্যয়নে নিরপেক্ষ মূল্যায়ন দেখায়।",
+    "bgThemeLabel": "পৃষ্ঠার পটভূমি",
+    "bgThemeWarm": "উষ্ণ আইভরি",
+    "bgThemeParchment": "পার্চমেন্ট",
+    "bgThemeSage": "সেজ সবুজ",
+    "bgThemeSlate": "স্লেট নীল",
+    "bgThemeWalnut": "গাঢ় আখরোট",
+    "bgThemeCharcoal": "চারকোল ডার্ক",
+    "bgThemeCustom": "নিজস্ব রঙ",
+    "reviewMistakesBtn": "শীর্ষ ৩টি ভুল দেখুন",
+    "reviewNoMistakes": "বড় কোনো ভুল পাওয়া যায়নি (পতন ≤ ২%)।",
+    "reviewDropLabel": "পতন -{drop}%",
+    "cat_mistakes": "ভুলসমূহ",
+    "mistakesEmpty": "এখনও কোনো ভুল সংরক্ষিত নেই।",
+    "studyGuessGood": "দারুণ বিকল্প! (মূল চাল: {move})",
+    "shareChallengeLabel": "চ্যালেঞ্জ হিসেবে শেয়ার করুন (সমাধান লুকান)",
+    "resignConfirm": "পরাজয় মানতে আবার ট্যাপ করুন",
+    "newGameConfirm": "নতুন খেলা শুরু করতে আবার ট্যাপ করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4445,7 +5092,25 @@ const messages = {
     "pvpProposeAssist": "Usulkan bantuan",
     "pvpRulesSent": "Permintaan perubahan aturan terkirim",
     "shareResultText": "{side} menang di Amazons {size}×{size} (wilayah {diff})",
-    "localFlippedToast": "Papan dibalik"
+    "localFlippedToast": "Papan dibalik",
+    "evalBarHelpText": "Bilah evaluasi menunjukkan keunggulan posisi saat ini. Melawan Lv.1–5 menampilkan peluang menang sesuai level; di Lv.6, 2P & studi menampilkan evaluasi objektif.",
+    "bgThemeLabel": "Latar halaman",
+    "bgThemeWarm": "Gading hangat",
+    "bgThemeParchment": "Perkamen",
+    "bgThemeSage": "Hijau sage",
+    "bgThemeSlate": "Biru batu",
+    "bgThemeWalnut": "Kenari gelap",
+    "bgThemeCharcoal": "Arang malam",
+    "bgThemeCustom": "Warna khusus",
+    "reviewMistakesBtn": "Tinjau 3 kesalahan utama",
+    "reviewNoMistakes": "Tidak ada kesalahan besar (turun ≤ 2%).",
+    "reviewDropLabel": "Turun -{drop}%",
+    "cat_mistakes": "Kesalahan",
+    "mistakesEmpty": "Belum ada catatan kesalahan.",
+    "studyGuessGood": "Alternatif bagus! (Asli: {move})",
+    "shareChallengeLabel": "Bagikan tantangan (sembunyikan solusi)",
+    "resignConfirm": "Ketuk lagi untuk menyerah",
+    "newGameConfirm": "Ketuk lagi untuk mulai baru"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4634,7 +5299,25 @@ const messages = {
     "pvpProposeAssist": "Đề xuất hỗ trợ",
     "pvpRulesSent": "Đã gửi yêu cầu đổi luật",
     "shareResultText": "{side} thắng Amazons {size}×{size} (lãnh thổ {diff})",
-    "localFlippedToast": "Đã lật bàn cờ"
+    "localFlippedToast": "Đã lật bàn cờ",
+    "evalBarHelpText": "Thanh đánh giá thể hiện ưu thế hiện tại. Trước Lv.1–5 hiển thị tỉ lệ thắng kỳ vọng; ở Lv.6, 2 người & học cờ hiển thị đánh giá khách quan.",
+    "bgThemeLabel": "Màu nền trang",
+    "bgThemeWarm": "Trắng ngà ấm",
+    "bgThemeParchment": "Giấy da",
+    "bgThemeSage": "Xanh xám dịu",
+    "bgThemeSlate": "Xanh đá lạnh",
+    "bgThemeWalnut": "Gỗ óc chó tối",
+    "bgThemeCharcoal": "Than đêm",
+    "bgThemeCustom": "Màu tùy chỉnh",
+    "reviewMistakesBtn": "Xem 3 sai lầm lớn",
+    "reviewNoMistakes": "Không có sai lầm lớn (giảm ≤ 2%).",
+    "reviewDropLabel": "Giảm -{drop}%",
+    "cat_mistakes": "Lỗi sai",
+    "mistakesEmpty": "Chưa có lỗi sai nào được lưu.",
+    "studyGuessGood": "Nước hay tương đương! (Sách: {move})",
+    "shareChallengeLabel": "Chia sẻ thử thách (ẩn đáp án)",
+    "resignConfirm": "Chạm lần nữa để đầu hàng",
+    "newGameConfirm": "Chạm lần nữa để bắt đầu ván mới"
   },
   "th": {
     "name": "ไทย",
@@ -4823,7 +5506,25 @@ const messages = {
     "pvpProposeAssist": "เสนอเปลี่ยนตัวช่วย",
     "pvpRulesSent": "ส่งคำขอเปลี่ยนกติกาแล้ว",
     "shareResultText": "{side} ชนะ Amazons {size}×{size} (พื้นที่ {diff})",
-    "localFlippedToast": "กลับด้านกระดานแล้ว"
+    "localFlippedToast": "กลับด้านกระดานแล้ว",
+    "evalBarHelpText": "แถบประเมินแสดงความได้เปรียบปัจจุบัน เมื่อเล่นกับ Lv.1–5 จะแสดงโอกาสชนะที่คาดหวัง ส่วน Lv.6, 2 คน และโหมดศึกษาจะแสดงค่าประเมินกลาง",
+    "bgThemeLabel": "สีพื้นหลังหน้า",
+    "bgThemeWarm": "งาช้างอุ่น",
+    "bgThemeParchment": "กระดาษพาร์ชเมนต์",
+    "bgThemeSage": "เขียวเสจ",
+    "bgThemeSlate": "เทาหินชนวน",
+    "bgThemeWalnut": "วอลนัตเข้ม",
+    "bgThemeCharcoal": "ถ่านกลางคืน",
+    "bgThemeCustom": "สีที่กำหนดเอง",
+    "reviewMistakesBtn": "ทบทวน 3 ข้อผิดพลาดใหญ่",
+    "reviewNoMistakes": "ไม่พบข้อผิดพลาดใหญ่ (ลด ≤ 2%)",
+    "reviewDropLabel": "ลดลง -{drop}%",
+    "cat_mistakes": "ข้อผิดพลาด",
+    "mistakesEmpty": "ยังไม่มีข้อผิดพลาดที่บันทึกไว้",
+    "studyGuessGood": "ทางเลือกที่ดีมาก! (ตามตำรา: {move})",
+    "shareChallengeLabel": "แชร์เป็นโจทย์ (ซ่อนคำตอบ)",
+    "resignConfirm": "แตะอีกครั้งเพื่อยอมแพ้",
+    "newGameConfirm": "แตะอีกครั้งเพื่อเริ่มเกมใหม่"
   }
 };
 
@@ -7638,15 +8339,32 @@ const AmazonsApp = (() => {
 
   // Preferences (persisted with schemaVersion)
   const SCHEMA_VERSION = 1;
+  const MISTAKES_KEY = 'amazons_mistakes_v1';
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', surfaceAlt: '#ece7da', btn: '#e7e2d5', ink: '#2c2a26', muted: '#59544b', line: '#d7d0c0', accent: '#38574a', accentInk: '#ffffff', danger: '#a83c32', bannerBg: '#f5eedb', bannerBorder: '#d7c38a', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', surfaceAlt: '#d5cebe', btn: '#d5cebe', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentInk: '#ffffff', danger: '#9e2823', bannerBg: '#ddd4bd', bannerBorder: '#bcae8e', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', surfaceAlt: '#c8d6c9', btn: '#c8d6c9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentInk: '#ffffff', danger: '#9e2823', bannerBg: '#d5dfd0', bannerBorder: '#a9bea9', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', surfaceAlt: '#c8d2dc', btn: '#c8d2dc', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentInk: '#ffffff', danger: '#9e2823', bannerBg: '#d3dee8', bannerBorder: '#a9b9c8', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', surfaceAlt: '#3a332b', btn: '#3a332b', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentInk: '#141c17', danger: '#ff8c82', bannerBg: '#3b3328', bannerBorder: '#665640', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', surfaceAlt: '#2a312e', btn: '#2a312e', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentInk: '#111814', danger: '#ff8c82', bannerBg: '#28302d', bannerBorder: '#475750', dark: true }
+  };
   const DEFAULT_PREFS = {
     lang: 'auto',
     sound: true,
     hints: true,
     theme: 'paper',
+    bgTheme: 'warm',
+    bgCustom: '#f4f1e8',
     evalSpeed: 'deep',
     localAssist: 'off'
   };
   let prefs = { ...DEFAULT_PREFS };
+  let evalRunning = false;
+  let reviewRunning = false;
+  let studyPrevEvalActive = false;
+  let pvpResignArmed = false;
+  let pvpResignTimer = null;
+  let dragState = null;
 
   // Setup mode state
   let setupBoard = null;
@@ -7818,9 +8536,101 @@ const AmazonsApp = (() => {
     if (typeof rawObj.sound === 'boolean') next.sound = rawObj.sound;
     if (typeof rawObj.hints === 'boolean') next.hints = rawObj.hints;
     if (rawObj.theme === 'sage' || rawObj.theme === 'paper') next.theme = rawObj.theme;
+    if (typeof rawObj.bgTheme === 'string' && (rawObj.bgTheme === 'custom' || Object.prototype.hasOwnProperty.call(BG_PRESETS, rawObj.bgTheme))) {
+      next.bgTheme = rawObj.bgTheme;
+    }
+    if (typeof rawObj.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(rawObj.bgCustom)) {
+      next.bgCustom = rawObj.bgCustom.toLowerCase();
+    }
     if (['fast', 'deep', 'ultra'].includes(rawObj.evalSpeed)) next.evalSpeed = rawObj.evalSpeed;
     if (['off', 'both', 'white', 'black'].includes(rawObj.localAssist)) next.localAssist = rawObj.localAssist;
     return next;
+  }
+
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function shiftRgb(rgb, delta) {
+    return [rgb[0] + delta, rgb[1] + delta, rgb[2] + delta];
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const surface = rgbToHex(...shiftRgb(rgb, dark ? 14 : 11));
+    const surfaceAlt = rgbToHex(...shiftRgb(rgb, dark ? 26 : -14));
+    const line = rgbToHex(...shiftRgb(rgb, dark ? 44 : -32));
+    return {
+      bg: rgbToHex(...rgb),
+      surface,
+      surfaceAlt,
+      btn: surfaceAlt,
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      line,
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentInk: dark ? '#101814' : '#ffffff',
+      danger: dark ? '#ff8c82' : '#a82622',
+      bannerBg: rgbToHex(...shiftRgb(rgb, dark ? 20 : -8)),
+      bannerBorder: rgbToHex(...shiftRgb(rgb, dark ? 48 : -36)),
+      dark
+    };
+  }
+  function applyBgTheme(themeKey, customHex) {
+    const p = themeKey === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[themeKey] || BG_PRESETS.warm);
+    const root = document.documentElement.style;
+    root.setProperty('--bg', p.bg);
+    root.setProperty('--surface', p.surface);
+    root.setProperty('--surface-alt', p.surfaceAlt);
+    root.setProperty('--btn', p.btn);
+    root.setProperty('--ink', p.ink);
+    root.setProperty('--muted', p.muted);
+    root.setProperty('--line', p.line);
+    root.setProperty('--border', p.line);
+    root.setProperty('--accent', p.accent);
+    root.setProperty('--accent-ink', p.accentInk);
+    root.setProperty('--danger', p.danger);
+    root.setProperty('--banner-bg', p.bannerBg);
+    root.setProperty('--banner-border', p.bannerBorder);
+    document.body.classList.toggle('bg-dark', Boolean(p.dark));
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('#bgThemeSwatches .bg-swatch')) {
+      sw.setAttribute('aria-checked', String(themeKey !== 'custom' && sw.dataset.bgTheme === themeKey));
+    }
+    if ($('bgCustomColor') && /^#[0-9a-f]{6}$/i.test(customHex || '')) {
+      $('bgCustomColor').value = customHex;
+    }
+  }
+
+  function loadMistakes() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(MISTAKES_KEY) || '[]');
+      return Array.isArray(arr) ? arr.slice(0, 50) : [];
+    } catch { return []; }
+  }
+  function recordMistake(entry) {
+    if (!entry || !entry.id) return;
+    const list = loadMistakes().filter(x => x && x.id !== entry.id);
+    list.unshift({ ...entry, at: Date.now() });
+    try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(list.slice(0, 50))); } catch {}
+  }
+  function isAnyDialogOpen() {
+    for (const id of ['helpDialog', 'menuDialog', 'newGameDialog', 'pvpDialog', 'ioDialog', 'studyDialog', 'shareDialog']) {
+      const d = $(id);
+      if (d && d.open) return true;
+    }
+    return false;
   }
 
   function savePrefs() {
@@ -7911,6 +8721,9 @@ const AmazonsApp = (() => {
     if (mode === 'online' && pvpSession) {
       return `${base}?room=${encodeURIComponent(pvpSession.roomCode)}`;
     }
+    if (mode === 'study' && studyItem && $('shareChallengeCheck') && $('shareChallengeCheck').checked) {
+      return `${base}#study=${encodeURIComponent(studyItem.id)}&ply=${studyPly}&challenge=1`;
+    }
     if (mode === 'setup' && setupBoard) {
       const tmp = E.createState({ size: setupSize, pieRule: false, board: setupBoard, turn: setupTurn });
       return `${base}#pos=${encodeURIComponent(E.encodePosition(tmp))}`;
@@ -7993,6 +8806,7 @@ const AmazonsApp = (() => {
   function applyTheme() {
     document.body.dataset.theme = prefs.theme === 'sage' ? 'sage' : 'paper';
     if ($('themeSelect')) $('themeSelect').value = prefs.theme;
+    applyBgTheme(prefs.bgTheme || 'warm', prefs.bgCustom || '#f4f1e8');
   }
 
   function clearSelection() {
@@ -8002,8 +8816,35 @@ const AmazonsApp = (() => {
 
   function clearEval() {
     clearTimeout(evalTimer);
+    evalRunning = false;
     evalResult = null;
     if ($('evalDetailBar')) $('evalDetailBar').hidden = true;
+    if ($('evalBar')) $('evalBar').hidden = true;
+    if ($('evalBtn')) $('evalBtn').classList.remove('is-thinking');
+    if ($('studyEvalBtn')) $('studyEvalBtn').classList.remove('is-thinking');
+  }
+
+  function updateEvalBar() {
+    const bar = $('evalBar');
+    const fill = $('evalBarFill');
+    if (!bar || !fill) return;
+    const hideForGuess = mode === 'study' && studyGuess;
+    if (!evalActive || hideForGuess || !evalResult || mode === 'setup') {
+      bar.hidden = true;
+      return;
+    }
+    const cur = getActiveState();
+    const rawPct = Math.max(2, Math.min(98, Number(evalResult.winRate) || 50));
+    const whitePct = cur.turn === WHITE ? rawPct : (100 - rawPct);
+    const mobile = typeof window !== 'undefined' && window.innerWidth <= 860;
+    bar.hidden = false;
+    if (mobile) {
+      fill.style.width = whitePct.toFixed(1) + '%';
+      fill.style.height = '100%';
+    } else {
+      fill.style.height = whitePct.toFixed(1) + '%';
+      fill.style.width = '100%';
+    }
   }
 
   function canHumanInteract() {
@@ -8038,14 +8879,25 @@ const AmazonsApp = (() => {
 
   function runEvaluation() {
     clearTimeout(evalTimer);
-    if (!evalActive || !isEvalAllowed()) {
+    if (mode === 'study' && studyGuess) {
+      evalRunning = false;
       evalResult = null;
+      updateEvalBar();
+      renderAll();
+      return;
+    }
+    if (!evalActive || !isEvalAllowed()) {
+      evalRunning = false;
+      evalResult = null;
+      updateEvalBar();
       renderAll();
       return;
     }
     const cur = getActiveState();
     if (cur.winner !== 0) {
+      evalRunning = false;
       evalResult = null;
+      updateEvalBar();
       renderAll();
       return;
     }
@@ -8055,12 +8907,18 @@ const AmazonsApp = (() => {
     // Opponent-level winrate applies only in solo vs AI on live board for Lv.1-Lv.5;
     // Lv.6, local 2P, study, setup, and history review use objective Lv.6 winrate.
     const oppLv = (mode === 'solo' && viewIndex === null) ? aiLevel : 6;
+    evalRunning = true;
+    if ($('evalBtn')) $('evalBtn').classList.add('is-thinking');
+    if ($('studyEvalBtn')) $('studyEvalBtn').classList.add('is-thinking');
     evalTimer = setTimeout(() => {
       try {
         evalResult = AI.evaluatePosition(cur, { profile, opponentLevel: oppLv });
       } catch {
         evalResult = null;
       }
+      evalRunning = false;
+      if ($('evalBtn')) $('evalBtn').classList.remove('is-thinking');
+      if ($('studyEvalBtn')) $('studyEvalBtn').classList.remove('is-thinking');
       renderAll();
     }, 30);
   }
@@ -8250,7 +9108,7 @@ const AmazonsApp = (() => {
     const flipped = (mode === 'solo' && humanSide === BLACK)
       || (mode === 'local' && localFlipped)
       || (mode === 'online' && pvpRole !== 'spectator' && pvpMySide === BLACK);
-    const showTerritory = !isSetup && (evalActive || cur.winner !== 0);
+    const showTerritory = !isSetup && ((evalActive && !(mode === 'study' && studyGuess)) || cur.winner !== 0);
     const territory = showTerritory ? AI.analyzeTerritory(cur.board, size) : null;
 
     function toScreen(r, c) {
@@ -8290,7 +9148,10 @@ const AmazonsApp = (() => {
           'data-cell': i,
           style: 'cursor:pointer'
         });
-        rect.addEventListener('click', () => handleCellClick(i));
+        rect.addEventListener('click', () => {
+          if (dragState && dragState.suppressClick) { dragState.suppressClick = false; return; }
+          handleCellClick(i);
+        });
         svg.appendChild(rect);
 
         // Territory ownership overlay when evaluating or at endgame
@@ -8383,7 +9244,7 @@ const AmazonsApp = (() => {
     }
 
     // Evaluation overlay arrows (best move queen trajectory + arrow shot)
-    if (!isSetup && evalActive && evalResult && evalResult.bestMove && evalResult.bestMove.type === 'move') {
+    if (!isSetup && evalActive && !(mode === 'study' && studyGuess) && evalResult && evalResult.bestMove && evalResult.bestMove.type === 'move') {
       const bm = evalResult.bestMove;
       const [rf, cf] = E.rcOf(size, bm.from);
       const [rt, ct] = E.rcOf(size, bm.to);
@@ -8473,10 +9334,11 @@ const AmazonsApp = (() => {
     if ($('backToStudyBtn')) $('backToStudyBtn').hidden = !(studyReturnSnap && mode !== 'study');
     if ($('shareResultBtn')) $('shareResultBtn').hidden = !(mode !== 'setup' && (cur.winner !== 0 || pvpResignedBy));
 
+    const showEvalDetail = evalActive && !(mode === 'study' && studyGuess) && evalResult && evalResult.topMoves && evalResult.topMoves.length && mode !== 'setup';
     // Eval detail bar
     const edb = $('evalDetailBar');
     if (edb) {
-      if (evalActive && evalResult && evalResult.topMoves && evalResult.topMoves.length && mode !== 'setup') {
+      if (showEvalDetail) {
         edb.hidden = false;
         edb.textContent = '';
         if (evalResult.separated) {
@@ -8603,6 +9465,14 @@ const AmazonsApp = (() => {
         oppAssistBar.hidden = true;
       }
     }
+    updateEvalBar();
+    // Show post-game review strip when game ends with history
+    const revStrip = $('reviewStrip');
+    if (revStrip) {
+      const canReview = (mode === 'solo' || mode === 'local') && state.winner !== 0 && state.history.length >= 2;
+      revStrip.hidden = !canReview;
+      if (!canReview && $('reviewResults')) $('reviewResults').hidden = true;
+    }
   }
 
   function renderAll() {
@@ -8611,6 +9481,112 @@ const AmazonsApp = (() => {
     renderMoveLog();
     renderControls();
     if (mode === 'study') renderStudyBar();
+  }
+
+  function runPostGameReview() {
+    if (reviewRunning || state.history.length < 2) return;
+    reviewRunning = true;
+    const btn = $('reviewMistakesBtn');
+    const prog = $('reviewProgress');
+    const resBox = $('reviewResults');
+    const closeBtn = $('reviewCloseBtn');
+    if (btn) btn.disabled = true;
+    if (prog) { prog.hidden = false; prog.textContent = `0 / ${state.history.length}`; }
+    if (resBox) resBox.hidden = true;
+
+    const total = state.history.length;
+    const scores = new Array(total + 1).fill(50); // White win%
+    let idx = 0;
+    function step() {
+      const st = E.stateAtPly(state, idx);
+      let wPct = 50;
+      if (st.winner === WHITE) wPct = 100;
+      else if (st.winner === BLACK) wPct = 0;
+      else {
+        try {
+          const ev = AI.evaluatePosition(st, { profile: 'fast', opponentLevel: 6 });
+          const raw = ev ? (Number(ev.winRate) || 50) : 50;
+          wPct = st.turn === WHITE ? raw : (100 - raw);
+        } catch { wPct = 50; }
+      }
+      scores[idx] = Math.max(0, Math.min(100, wPct));
+      idx++;
+      if (prog) prog.textContent = `${Math.min(idx, total)} / ${total}`;
+      if (idx <= total) {
+        setTimeout(step, 8);
+        return;
+      }
+      reviewRunning = false;
+      if (btn) btn.disabled = false;
+      if (prog) prog.hidden = true;
+      if (closeBtn) closeBtn.hidden = false;
+      if (resBox) resBox.hidden = false;
+
+      // Render mini SVG chart
+      const chart = $('reviewChart');
+      if (chart) {
+        chart.textContent = '';
+        chart.appendChild(svgEl('line', { x1: 0, y1: 22, x2: 280, y2: 22, stroke: 'var(--line)', 'stroke-dasharray': '3 3', 'stroke-width': 1 }));
+        const pts = scores.map((sc, i) => {
+          const x = total > 0 ? (i / total) * 276 + 2 : 2;
+          const y = 42 - (sc / 100) * 40;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        chart.appendChild(svgEl('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, points: pts }));
+      }
+
+      // Find top 3 drops for the mover
+      const drops = [];
+      for (let i = 0; i < total; i++) {
+        const moverIsWhite = (i % 2) === 0;
+        const drop = moverIsWhite ? (scores[i] - scores[i + 1]) : (scores[i + 1] - scores[i]);
+        if (drop > 2) {
+          drops.push({ ply: i, notation: state.history[i].notation, drop, side: moverIsWhite ? WHITE : BLACK });
+        }
+      }
+      drops.sort((a, b) => b.drop - a.drop);
+      const top3 = drops.slice(0, 3);
+      const list = $('reviewList');
+      if (list) {
+        list.textContent = '';
+        if (top3.length === 0) {
+          const ok = document.createElement('div');
+          ok.className = 'move-log-empty';
+          ok.textContent = t('reviewNoMistakes');
+          list.appendChild(ok);
+        } else {
+          top3.forEach(item => {
+            const stBefore = E.stateAtPly(state, item.ply);
+            recordMistake({
+              id: `rev_${state.size}_${item.ply}_${item.notation}`,
+              title: `${state.size}×${state.size} · #${item.ply + 1} ${item.notation}`,
+              summary: t('reviewDropLabel', { drop: item.drop.toFixed(1) }),
+              position: E.encodePosition(stBefore),
+              size: state.size,
+              move: item.notation
+            });
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'review-item';
+            const left = document.createElement('span');
+            left.textContent = `#${item.ply + 1} ${item.notation}`;
+            const right = document.createElement('span');
+            right.className = 'review-drop';
+            right.textContent = `-${item.drop.toFixed(1)}%`;
+            row.appendChild(left);
+            row.appendChild(right);
+            row.onclick = () => {
+              viewIndex = item.ply;
+              clearSelection();
+              renderAll();
+              if (evalActive) runEvaluation();
+            };
+            list.appendChild(row);
+          });
+        }
+      }
+    }
+    setTimeout(step, 8);
   }
 
   // ---- Study Mode ----
@@ -8624,7 +9600,7 @@ const AmazonsApp = (() => {
     const tabs = $('studyCatTabs');
     const list = $('studyListContainer');
     const q = ($('studySearchInput').value || '').trim().toLowerCase();
-    const cats = ['all', 'opening', 'pie', 'puzzle'];
+    const cats = ['all', 'opening', 'pie', 'puzzle', 'mistakes'];
     tabs.textContent = '';
     for (const c of cats) {
       const btn = document.createElement('button');
@@ -8636,6 +9612,49 @@ const AmazonsApp = (() => {
     }
 
     list.textContent = '';
+    if (studyCat === 'mistakes') {
+      const mistakes = loadMistakes();
+      if (!mistakes.length) {
+        const empty = document.createElement('div');
+        empty.className = 'move-log-empty';
+        empty.textContent = t('mistakesEmpty');
+        list.appendChild(empty);
+        return;
+      }
+      for (const m of mistakes) {
+        if (q && !String(m.title).toLowerCase().includes(q) && !String(m.summary).toLowerCase().includes(q)) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'menu-item';
+        const st = document.createElement('strong');
+        st.textContent = m.title;
+        const sp = document.createElement('span');
+        sp.textContent = m.summary || '';
+        btn.appendChild(st);
+        btn.appendChild(sp);
+        btn.onclick = () => {
+          $('studyDialog').close();
+          if (m.studyId) {
+            const found = CL.ITEMS.find(it => it.id === m.studyId);
+            if (found) { startStudyItem(found, m.ply || 0); return; }
+          }
+          const s = m.position ? E.decodePosition(m.position) : null;
+          if (s) {
+            closeOnlineSession();
+            stopStudyAuto();
+            state = s;
+            viewIndex = null;
+            mode = 'solo';
+            humanSide = s.turn;
+            clearSelection();
+            renderAll();
+          }
+        };
+        list.appendChild(btn);
+      }
+      return;
+    }
+
     for (const item of CL.ITEMS) {
       if (studyCat !== 'all' && item.category !== studyCat) continue;
       const title = CL.getTitle(item, lang);
@@ -8689,7 +9708,7 @@ const AmazonsApp = (() => {
   function renderStudyBar() {
     if (!studyItem) return;
     $('studyTitle').textContent = CL.getTitle(studyItem, lang);
-    const note = CL.getNote(studyItem, Math.max(0, studyPly - 1), lang) || CL.getSummary(studyItem, lang);
+    const note = studyGuess ? '' : (CL.getNote(studyItem, Math.max(0, studyPly - 1), lang) || CL.getSummary(studyItem, lang));
     $('studyNote').textContent = note;
     $('studyNote').hidden = !note;
 
@@ -8703,6 +9722,7 @@ const AmazonsApp = (() => {
     movesEl.appendChild(startChip);
 
     studyItem.moves.forEach((mStr, idx) => {
+      if (studyGuess && idx >= studyPly) return;
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'move-chip' + (studyPly === idx + 1 ? ' active' : '');
@@ -8712,7 +9732,8 @@ const AmazonsApp = (() => {
     });
 
     $('studyPlayBtn').setAttribute('aria-pressed', String(Boolean(studyAutoTimer)));
-    $('studyEvalBtn').setAttribute('aria-pressed', String(evalActive));
+    $('studyEvalBtn').setAttribute('aria-pressed', String(evalActive && !studyGuess));
+    $('studyEvalBtn').disabled = studyGuess;
     $('studyGuessBtn').setAttribute('aria-pressed', String(studyGuess));
   }
 
@@ -8732,12 +9753,38 @@ const AmazonsApp = (() => {
       $('studyStatus').textContent = t('studyGuessCorrect');
       playTap(460, 0.05);
       goToStudyPly(studyPly + 1);
-    } else {
-      $('studyStatus').textContent = t('studyGuessWrong', { move: studyItem.moves[studyPly] });
-      playTap(180, 0.06);
-      clearSelection();
-      renderBoard();
+      return;
     }
+    // ±3% winrate tolerance: recognize equivalently strong move
+    let isGoodAlt = false;
+    try {
+      const sExp = E.cloneState(studyState);
+      const sAlt = E.cloneState(studyState);
+      if (expected && E.applyMove(sExp, expected) && E.applyMove(sAlt, move)) {
+        const evExp = AI.evaluatePosition(sExp, { profile: 'fast', opponentLevel: 6 });
+        const evAlt = AI.evaluatePosition(sAlt, { profile: 'fast', opponentLevel: 6 });
+        const moverExp = evExp ? (100 - (Number(evExp.winRate) || 50)) : 50;
+        const moverAlt = evAlt ? (100 - (Number(evAlt.winRate) || 50)) : 50;
+        if (moverAlt >= moverExp - 3.0) isGoodAlt = true;
+      }
+    } catch {}
+    if (isGoodAlt) {
+      $('studyStatus').textContent = t('studyGuessGood', { move: studyItem.moves[studyPly] });
+      playTap(430, 0.05);
+      goToStudyPly(studyPly + 1);
+      return;
+    }
+    recordMistake({
+      id: `study_${studyItem.id}_${studyPly}`,
+      studyId: studyItem.id,
+      ply: studyPly,
+      title: `${CL.getTitle(studyItem, lang)} · #${studyPly + 1}`,
+      summary: t('studyGuessWrong', { move: studyItem.moves[studyPly] })
+    });
+    $('studyStatus').textContent = t('studyGuessWrong', { move: studyItem.moves[studyPly] });
+    playTap(180, 0.06);
+    clearSelection();
+    renderBoard();
   }
 
   // ---- P2P Online ----
@@ -8934,6 +9981,19 @@ const AmazonsApp = (() => {
     }
     if (location.hash && location.hash.length > 1) {
       const h = new URLSearchParams(location.hash.slice(1));
+      const studyId = h.get('study');
+      if (studyId) {
+        const found = CL.ITEMS.find(it => it.id === studyId);
+        if (found) {
+          startStudyItem(found, Number(h.get('ply')) || 0);
+          if (h.get('challenge') === '1') {
+            studyGuess = true;
+            $('studyStatus').textContent = t('studyGuessPrompt');
+            renderAll();
+          }
+          return true;
+        }
+      }
       const pos = h.get('pos');
       if (pos) {
         const s = E.decodePosition(pos);
@@ -8982,7 +10042,118 @@ const AmazonsApp = (() => {
     $('hintsToggle').addEventListener('change', e => { prefs.hints = e.target.checked; savePrefs(); renderBoard(); });
     $('themeSelect').addEventListener('change', e => { prefs.theme = e.target.value; savePrefs(); applyTheme(); });
 
+    for (const sw of document.querySelectorAll('#bgThemeSwatches .bg-swatch')) {
+      sw.addEventListener('click', () => {
+        prefs.bgTheme = sw.dataset.bgTheme || 'warm';
+        savePrefs();
+        applyBgTheme(prefs.bgTheme, prefs.bgCustom);
+      });
+    }
+    if ($('bgCustomColor')) {
+      $('bgCustomColor').addEventListener('input', e => {
+        prefs.bgTheme = 'custom';
+        prefs.bgCustom = e.target.value;
+        savePrefs();
+        applyBgTheme('custom', prefs.bgCustom);
+      });
+    }
+
+    if ($('reviewMistakesBtn')) $('reviewMistakesBtn').addEventListener('click', runPostGameReview);
+    if ($('reviewCloseBtn')) $('reviewCloseBtn').addEventListener('click', () => {
+      if ($('reviewResults')) $('reviewResults').hidden = true;
+      $('reviewCloseBtn').hidden = true;
+    });
+
+    if ($('shareChallengeCheck')) {
+      $('shareChallengeCheck').addEventListener('change', () => {
+        const url = buildShareUrl();
+        $('shareUrlText').textContent = url;
+        renderQr($('shareQrBox'), url);
+      });
+    }
+
+    // Pointer drag-to-move for Step 1 queen move (touch offset -30px upward, 1.15x scale)
+    const boardSvgEl = $('boardSvg');
+    if (boardSvgEl) {
+      const cellFromClient = (clientX, clientY) => {
+        const r = boardSvgEl.getBoundingClientRect();
+        if (!r.width || !r.height) return -1;
+        const cur = getActiveState();
+        const size = cur.size;
+        const pad = 26, total = 560, boardPx = total - pad * 2, cell = boardPx / size;
+        const sx = ((clientX - r.left) / r.width) * total;
+        const sy = ((clientY - r.top) / r.height) * total;
+        const sc = Math.floor((sx - pad) / cell);
+        const sr = Math.floor((sy - pad) / cell);
+        if (sr < 0 || sr >= size || sc < 0 || sc >= size) return -1;
+        const flipped = (mode === 'solo' && humanSide === BLACK)
+          || (mode === 'local' && localFlipped)
+          || (mode === 'online' && pvpRole !== 'spectator' && pvpMySide === BLACK);
+        const row = flipped ? (size - 1 - sr) : sr;
+        const col = flipped ? (size - 1 - sc) : sc;
+        return row * size + col;
+      };
+      boardSvgEl.addEventListener('pointerdown', e => {
+        if (mode === 'setup' || !canHumanInteract() || selectedTo >= 0) return;
+        const idx = cellFromClient(e.clientX, e.clientY);
+        if (idx < 0) return;
+        const cur = getActiveState();
+        if (cur.board[idx] !== cur.turn) return;
+        dragState = { from: idx, startX: e.clientX, startY: e.clientY, active: false, suppressClick: false, ghost: null, isTouch: e.pointerType === 'touch' };
+        try { boardSvgEl.setPointerCapture(e.pointerId); } catch {}
+      });
+      boardSvgEl.addEventListener('pointermove', e => {
+        if (!dragState) return;
+        const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
+        if (!dragState.active && Math.hypot(dx, dy) > 8) {
+          dragState.active = true;
+          selectedFrom = dragState.from;
+          selectedTo = -1;
+          renderBoard();
+          const cur = getActiveState();
+          const g = svgEl('circle', {
+            cx: 0, cy: 0, r: ((560 - 52) / cur.size) * 0.42,
+            fill: cur.turn === WHITE ? '#fdfcf7' : '#2b2926',
+            stroke: '#d9a326', 'stroke-width': 3.5, opacity: 0.92,
+            'pointer-events': 'none', class: 'drag-ghost'
+          });
+          boardSvgEl.appendChild(g);
+          dragState.ghost = g;
+        }
+        if (dragState.active && dragState.ghost) {
+          const r = boardSvgEl.getBoundingClientRect();
+          const yOff = dragState.isTouch ? -30 : 0;
+          const sx = ((e.clientX - r.left) / r.width) * 560;
+          const sy = ((e.clientY + yOff - r.top) / r.height) * 560;
+          dragState.ghost.setAttribute('cx', String(sx));
+          dragState.ghost.setAttribute('cy', String(sy));
+        }
+      });
+      const finishDrag = e => {
+        if (!dragState) return;
+        const ds = dragState;
+        dragState = null;
+        if (ds.ghost && ds.ghost.parentNode) ds.ghost.remove();
+        if (!ds.active) return;
+        const yOff = ds.isTouch ? -30 : 0;
+        const dest = cellFromClient(e.clientX, e.clientY + yOff);
+        const cur = getActiveState();
+        if (dest >= 0 && dest !== ds.from && cur.board[dest] === EMPTY && E.isClearRay(cur.board, cur.size, ds.from, dest, -1)) {
+          selectedFrom = ds.from;
+          selectedTo = dest;
+          playTap(380, 0.035);
+          renderBoard();
+          renderStatus();
+          dragState = { suppressClick: true };
+        }
+      };
+      boardSvgEl.addEventListener('pointerup', finishDrag);
+      boardSvgEl.addEventListener('pointercancel', finishDrag);
+    }
+
     $('quickShareBtn').addEventListener('click', () => {
+      if ($('shareChallengeRow')) $('shareChallengeRow').hidden = mode !== 'study' || !studyItem;
+      if ($('shareChallengeCheck')) $('shareChallengeCheck').checked = false;
       const url = buildShareUrl();
       $('shareUrlText').textContent = url;
       renderQr($('shareQrBox'), url);
@@ -9002,7 +10173,7 @@ const AmazonsApp = (() => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
-      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
+      const anyDialogOpen = isAnyDialogOpen();
       if (e.key === '?' && !typing && !anyDialogOpen) {
         e.preventDefault();
         openHelpDialog();
@@ -9349,14 +10520,24 @@ const AmazonsApp = (() => {
       }
     });
     $('studyEvalBtn').addEventListener('click', () => {
+      if (studyGuess) return;
       evalActive = !evalActive;
       if (evalActive) runEvaluation();
       else { clearEval(); renderAll(); }
     });
     $('studyGuessBtn').addEventListener('click', () => {
       studyGuess = !studyGuess;
-      $('studyStatus').textContent = studyGuess ? t('studyGuessPrompt') : '';
-      renderStudyBar();
+      if (studyGuess) {
+        studyPrevEvalActive = evalActive;
+        evalActive = false;
+        clearEval();
+        $('studyStatus').textContent = t('studyGuessPrompt');
+      } else {
+        evalActive = studyPrevEvalActive;
+        $('studyStatus').textContent = '';
+        if (evalActive) runEvaluation();
+      }
+      renderAll();
     });
     $('studyTakeoverBtn').addEventListener('click', () => {
       if (!studyItem || !studyState) return;
@@ -9370,6 +10551,8 @@ const AmazonsApp = (() => {
       if (evalActive) runEvaluation();
     });
     $('studyShareBtn').addEventListener('click', () => {
+      if ($('shareChallengeRow')) $('shareChallengeRow').hidden = false;
+      if ($('shareChallengeCheck')) $('shareChallengeCheck').checked = true;
       const url = buildShareUrl();
       $('shareUrlText').textContent = url;
       renderQr($('shareQrBox'), url);
@@ -9419,8 +10602,21 @@ const AmazonsApp = (() => {
         showToast(t('pvpRulesSent'), e.currentTarget);
       });
     }
-    $('pvpBarCancelBtn').addEventListener('click', () => { $('pvpResignBar').hidden = true; });
-    $('pvpBarResignBtn').addEventListener('click', () => {
+    function disarmPvpResign() {
+      pvpResignArmed = false;
+      clearTimeout(pvpResignTimer);
+      if ($('pvpBarResignBtn')) $('pvpBarResignBtn').textContent = t('pvpResign');
+    }
+    $('pvpBarCancelBtn').addEventListener('click', () => { disarmPvpResign(); $('pvpResignBar').hidden = true; });
+    $('pvpBarResignBtn').addEventListener('click', e => {
+      if (!pvpResignArmed) {
+        pvpResignArmed = true;
+        e.currentTarget.textContent = t('resignConfirm');
+        clearTimeout(pvpResignTimer);
+        pvpResignTimer = setTimeout(disarmPvpResign, 3000);
+        return;
+      }
+      disarmPvpResign();
       $('pvpResignBar').hidden = true;
       if (pvpSession && pvpSession.isConnected()) {
         pvpSession.send({ t: 'resign', matchId: pvpMatchId, side: pvpMySide });

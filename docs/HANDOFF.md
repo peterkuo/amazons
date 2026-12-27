@@ -24,7 +24,7 @@
 - `docs/HANDOFF.md`、`docs/KNOWLEDGE.md`（四層結構、≤ 150 行）：跨 AI 交接與專案知識庫。
 - `tools/smoke.mjs`、`.github/workflows/verify.yml`：GitHub Actions CI（靜態／單元／無頭雙視窗＋QR 煙霧測試與 Pages 發布後檢查）。
 - `history/index.json`、`history/v001.html`：已封存上一版 `v001`（`c44e9279570daa7d5b77a8beca813de126310ee9`）隔離離線快照。
-- 版本：`v003`（依 `docs/REVIEW.md` 完成 Top 3 與 4 項關鍵 UX Bug 修繕）。
+- 版本：`v004`（Wave 2 棋類 `v2`＋`R163` 護眼配色對齊）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產生 `offline.html`（排除 `site.js`、`download.js`、`versions.js`、`pvp.js`，保留 R042 公開清單連結供使用者主動點擊另開分頁）。
@@ -32,6 +32,10 @@
 - 零外部字型或圖片素材；圖示由 `tools/icons.mjs` 程式生成，音效由 Web Audio 合成；MIT License。
 
 ## 本次更新的通用偏好與範本同步狀態
+- 2026-12-27 Wave 2 棋類 `v2`＋`R163` 對齊（`v003` → `v004`）：
+  - 手機直向 `390×844` 重構為 5 層 Flex 直列（`.topbar` 單行 ≤52px、狀態→棋盤間距 5px、零重疊、`#playBar` 6 欄緊湊單排 `48px` 高），`stability-smoke` 由 7/8 轉為 **8/8 gates PASS**。
+  - 新增 `R163` 護眼背景與功能區同步配色（6 組預設色票＋自訂 `<input type="color">`、WCAG 相對亮度推導、深色模式棋盤微降亮度 `0.93`），持久化至 `amazons_prefs_v1`。
+  - 新增 `#evalBar` 細長勝率條（`position: absolute` 0px 擠移）與思考脈衝圓點；猜招 v2（暫停評估防洩題、±3% 好手同認、不破梗 `#study=<id>&ply=<n>&challenge=1` 分享、`amazons_mistakes_v1` 錯題本分頁）；終局手動「覆盤找 3 大失誤」迷你 SVG 曲線與跳步；Step 1 皇后 Pointer 拖曳（觸控上偏 `30px`）；`#pvpBarResignBtn` 3 秒二次確認；`#helpDialog` 移至首個 `<dialog>` 消除 R111/R168 警告；18 語系 205 keys 完整。
 - 2026-12-26 Wave1-PublicFix 校準修繕（`v002` → `v003`，依 `docs/REVIEW.md`）：
   - **Top 1 修復 4 項 UX 地雷**：修正 `#pvpRulesBtn` 錯開純認輸列的 Bug，升級 `#pvpResignBar` 完整呈現當前房規摘要、即時提議變更輔助（接通 `rules_req`/`rules_res`）與獨立「認輸」按鈕，並移除線上觀戰人數的 `👁` emoji；`local` 雙人模式點擊 `#swapBtn` 實作翻轉棋盤視角（`localFlipped`）與 Toast 回饋；離線單檔無 `BoardPvP` 時攔截 Online P2P 並提示改用線上版，不再開啟空 `#pvpActiveBox`；`#setupClearBtn` 加入二段防誤觸確認（3 秒自動復原）。
   - **Top 2 首屏 80/20 瘦身**：將低頻控件 `#language` 與 `#evalSpeedSelect` 移入 `#helpDialog` `.prefs-box`，手機端 `.topbar` 單行更緊湊、`#evalBtn` 獨佔整格按鈕；`#moveLog` 改為動態自適應高度（0 手時收斂為單行 `44px`，釋放手機首屏空間）；將 `#modeIoBtn` 移出 `#menuDialog` 模式清單並置於 `#shareDialog` 下方。

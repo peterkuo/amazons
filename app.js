@@ -45,15 +45,32 @@ const AmazonsApp = (() => {
 
   // Preferences (persisted with schemaVersion)
   const SCHEMA_VERSION = 1;
+  const MISTAKES_KEY = 'amazons_mistakes_v1';
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', surfaceAlt: '#ece7da', btn: '#e7e2d5', ink: '#2c2a26', muted: '#59544b', line: '#d7d0c0', accent: '#38574a', accentInk: '#ffffff', danger: '#a83c32', bannerBg: '#f5eedb', bannerBorder: '#d7c38a', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', surfaceAlt: '#d5cebe', btn: '#d5cebe', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentInk: '#ffffff', danger: '#9e2823', bannerBg: '#ddd4bd', bannerBorder: '#bcae8e', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', surfaceAlt: '#c8d6c9', btn: '#c8d6c9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentInk: '#ffffff', danger: '#9e2823', bannerBg: '#d5dfd0', bannerBorder: '#a9bea9', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', surfaceAlt: '#c8d2dc', btn: '#c8d2dc', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentInk: '#ffffff', danger: '#9e2823', bannerBg: '#d3dee8', bannerBorder: '#a9b9c8', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', surfaceAlt: '#3a332b', btn: '#3a332b', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentInk: '#141c17', danger: '#ff8c82', bannerBg: '#3b3328', bannerBorder: '#665640', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', surfaceAlt: '#2a312e', btn: '#2a312e', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentInk: '#111814', danger: '#ff8c82', bannerBg: '#28302d', bannerBorder: '#475750', dark: true }
+  };
   const DEFAULT_PREFS = {
     lang: 'auto',
     sound: true,
     hints: true,
     theme: 'paper',
+    bgTheme: 'warm',
+    bgCustom: '#f4f1e8',
     evalSpeed: 'deep',
     localAssist: 'off'
   };
   let prefs = { ...DEFAULT_PREFS };
+  let evalRunning = false;
+  let reviewRunning = false;
+  let studyPrevEvalActive = false;
+  let pvpResignArmed = false;
+  let pvpResignTimer = null;
+  let dragState = null;
 
   // Setup mode state
   let setupBoard = null;
@@ -225,9 +242,101 @@ const AmazonsApp = (() => {
     if (typeof rawObj.sound === 'boolean') next.sound = rawObj.sound;
     if (typeof rawObj.hints === 'boolean') next.hints = rawObj.hints;
     if (rawObj.theme === 'sage' || rawObj.theme === 'paper') next.theme = rawObj.theme;
+    if (typeof rawObj.bgTheme === 'string' && (rawObj.bgTheme === 'custom' || Object.prototype.hasOwnProperty.call(BG_PRESETS, rawObj.bgTheme))) {
+      next.bgTheme = rawObj.bgTheme;
+    }
+    if (typeof rawObj.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(rawObj.bgCustom)) {
+      next.bgCustom = rawObj.bgCustom.toLowerCase();
+    }
     if (['fast', 'deep', 'ultra'].includes(rawObj.evalSpeed)) next.evalSpeed = rawObj.evalSpeed;
     if (['off', 'both', 'white', 'black'].includes(rawObj.localAssist)) next.localAssist = rawObj.localAssist;
     return next;
+  }
+
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function shiftRgb(rgb, delta) {
+    return [rgb[0] + delta, rgb[1] + delta, rgb[2] + delta];
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const surface = rgbToHex(...shiftRgb(rgb, dark ? 14 : 11));
+    const surfaceAlt = rgbToHex(...shiftRgb(rgb, dark ? 26 : -14));
+    const line = rgbToHex(...shiftRgb(rgb, dark ? 44 : -32));
+    return {
+      bg: rgbToHex(...rgb),
+      surface,
+      surfaceAlt,
+      btn: surfaceAlt,
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      line,
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentInk: dark ? '#101814' : '#ffffff',
+      danger: dark ? '#ff8c82' : '#a82622',
+      bannerBg: rgbToHex(...shiftRgb(rgb, dark ? 20 : -8)),
+      bannerBorder: rgbToHex(...shiftRgb(rgb, dark ? 48 : -36)),
+      dark
+    };
+  }
+  function applyBgTheme(themeKey, customHex) {
+    const p = themeKey === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[themeKey] || BG_PRESETS.warm);
+    const root = document.documentElement.style;
+    root.setProperty('--bg', p.bg);
+    root.setProperty('--surface', p.surface);
+    root.setProperty('--surface-alt', p.surfaceAlt);
+    root.setProperty('--btn', p.btn);
+    root.setProperty('--ink', p.ink);
+    root.setProperty('--muted', p.muted);
+    root.setProperty('--line', p.line);
+    root.setProperty('--border', p.line);
+    root.setProperty('--accent', p.accent);
+    root.setProperty('--accent-ink', p.accentInk);
+    root.setProperty('--danger', p.danger);
+    root.setProperty('--banner-bg', p.bannerBg);
+    root.setProperty('--banner-border', p.bannerBorder);
+    document.body.classList.toggle('bg-dark', Boolean(p.dark));
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('#bgThemeSwatches .bg-swatch')) {
+      sw.setAttribute('aria-checked', String(themeKey !== 'custom' && sw.dataset.bgTheme === themeKey));
+    }
+    if ($('bgCustomColor') && /^#[0-9a-f]{6}$/i.test(customHex || '')) {
+      $('bgCustomColor').value = customHex;
+    }
+  }
+
+  function loadMistakes() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(MISTAKES_KEY) || '[]');
+      return Array.isArray(arr) ? arr.slice(0, 50) : [];
+    } catch { return []; }
+  }
+  function recordMistake(entry) {
+    if (!entry || !entry.id) return;
+    const list = loadMistakes().filter(x => x && x.id !== entry.id);
+    list.unshift({ ...entry, at: Date.now() });
+    try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(list.slice(0, 50))); } catch {}
+  }
+  function isAnyDialogOpen() {
+    for (const id of ['helpDialog', 'menuDialog', 'newGameDialog', 'pvpDialog', 'ioDialog', 'studyDialog', 'shareDialog']) {
+      const d = $(id);
+      if (d && d.open) return true;
+    }
+    return false;
   }
 
   function savePrefs() {
@@ -318,6 +427,9 @@ const AmazonsApp = (() => {
     if (mode === 'online' && pvpSession) {
       return `${base}?room=${encodeURIComponent(pvpSession.roomCode)}`;
     }
+    if (mode === 'study' && studyItem && $('shareChallengeCheck') && $('shareChallengeCheck').checked) {
+      return `${base}#study=${encodeURIComponent(studyItem.id)}&ply=${studyPly}&challenge=1`;
+    }
     if (mode === 'setup' && setupBoard) {
       const tmp = E.createState({ size: setupSize, pieRule: false, board: setupBoard, turn: setupTurn });
       return `${base}#pos=${encodeURIComponent(E.encodePosition(tmp))}`;
@@ -400,6 +512,7 @@ const AmazonsApp = (() => {
   function applyTheme() {
     document.body.dataset.theme = prefs.theme === 'sage' ? 'sage' : 'paper';
     if ($('themeSelect')) $('themeSelect').value = prefs.theme;
+    applyBgTheme(prefs.bgTheme || 'warm', prefs.bgCustom || '#f4f1e8');
   }
 
   function clearSelection() {
@@ -409,8 +522,35 @@ const AmazonsApp = (() => {
 
   function clearEval() {
     clearTimeout(evalTimer);
+    evalRunning = false;
     evalResult = null;
     if ($('evalDetailBar')) $('evalDetailBar').hidden = true;
+    if ($('evalBar')) $('evalBar').hidden = true;
+    if ($('evalBtn')) $('evalBtn').classList.remove('is-thinking');
+    if ($('studyEvalBtn')) $('studyEvalBtn').classList.remove('is-thinking');
+  }
+
+  function updateEvalBar() {
+    const bar = $('evalBar');
+    const fill = $('evalBarFill');
+    if (!bar || !fill) return;
+    const hideForGuess = mode === 'study' && studyGuess;
+    if (!evalActive || hideForGuess || !evalResult || mode === 'setup') {
+      bar.hidden = true;
+      return;
+    }
+    const cur = getActiveState();
+    const rawPct = Math.max(2, Math.min(98, Number(evalResult.winRate) || 50));
+    const whitePct = cur.turn === WHITE ? rawPct : (100 - rawPct);
+    const mobile = typeof window !== 'undefined' && window.innerWidth <= 860;
+    bar.hidden = false;
+    if (mobile) {
+      fill.style.width = whitePct.toFixed(1) + '%';
+      fill.style.height = '100%';
+    } else {
+      fill.style.height = whitePct.toFixed(1) + '%';
+      fill.style.width = '100%';
+    }
   }
 
   function canHumanInteract() {
@@ -445,14 +585,25 @@ const AmazonsApp = (() => {
 
   function runEvaluation() {
     clearTimeout(evalTimer);
-    if (!evalActive || !isEvalAllowed()) {
+    if (mode === 'study' && studyGuess) {
+      evalRunning = false;
       evalResult = null;
+      updateEvalBar();
+      renderAll();
+      return;
+    }
+    if (!evalActive || !isEvalAllowed()) {
+      evalRunning = false;
+      evalResult = null;
+      updateEvalBar();
       renderAll();
       return;
     }
     const cur = getActiveState();
     if (cur.winner !== 0) {
+      evalRunning = false;
       evalResult = null;
+      updateEvalBar();
       renderAll();
       return;
     }
@@ -462,12 +613,18 @@ const AmazonsApp = (() => {
     // Opponent-level winrate applies only in solo vs AI on live board for Lv.1-Lv.5;
     // Lv.6, local 2P, study, setup, and history review use objective Lv.6 winrate.
     const oppLv = (mode === 'solo' && viewIndex === null) ? aiLevel : 6;
+    evalRunning = true;
+    if ($('evalBtn')) $('evalBtn').classList.add('is-thinking');
+    if ($('studyEvalBtn')) $('studyEvalBtn').classList.add('is-thinking');
     evalTimer = setTimeout(() => {
       try {
         evalResult = AI.evaluatePosition(cur, { profile, opponentLevel: oppLv });
       } catch {
         evalResult = null;
       }
+      evalRunning = false;
+      if ($('evalBtn')) $('evalBtn').classList.remove('is-thinking');
+      if ($('studyEvalBtn')) $('studyEvalBtn').classList.remove('is-thinking');
       renderAll();
     }, 30);
   }
@@ -657,7 +814,7 @@ const AmazonsApp = (() => {
     const flipped = (mode === 'solo' && humanSide === BLACK)
       || (mode === 'local' && localFlipped)
       || (mode === 'online' && pvpRole !== 'spectator' && pvpMySide === BLACK);
-    const showTerritory = !isSetup && (evalActive || cur.winner !== 0);
+    const showTerritory = !isSetup && ((evalActive && !(mode === 'study' && studyGuess)) || cur.winner !== 0);
     const territory = showTerritory ? AI.analyzeTerritory(cur.board, size) : null;
 
     function toScreen(r, c) {
@@ -697,7 +854,10 @@ const AmazonsApp = (() => {
           'data-cell': i,
           style: 'cursor:pointer'
         });
-        rect.addEventListener('click', () => handleCellClick(i));
+        rect.addEventListener('click', () => {
+          if (dragState && dragState.suppressClick) { dragState.suppressClick = false; return; }
+          handleCellClick(i);
+        });
         svg.appendChild(rect);
 
         // Territory ownership overlay when evaluating or at endgame
@@ -790,7 +950,7 @@ const AmazonsApp = (() => {
     }
 
     // Evaluation overlay arrows (best move queen trajectory + arrow shot)
-    if (!isSetup && evalActive && evalResult && evalResult.bestMove && evalResult.bestMove.type === 'move') {
+    if (!isSetup && evalActive && !(mode === 'study' && studyGuess) && evalResult && evalResult.bestMove && evalResult.bestMove.type === 'move') {
       const bm = evalResult.bestMove;
       const [rf, cf] = E.rcOf(size, bm.from);
       const [rt, ct] = E.rcOf(size, bm.to);
@@ -880,10 +1040,11 @@ const AmazonsApp = (() => {
     if ($('backToStudyBtn')) $('backToStudyBtn').hidden = !(studyReturnSnap && mode !== 'study');
     if ($('shareResultBtn')) $('shareResultBtn').hidden = !(mode !== 'setup' && (cur.winner !== 0 || pvpResignedBy));
 
+    const showEvalDetail = evalActive && !(mode === 'study' && studyGuess) && evalResult && evalResult.topMoves && evalResult.topMoves.length && mode !== 'setup';
     // Eval detail bar
     const edb = $('evalDetailBar');
     if (edb) {
-      if (evalActive && evalResult && evalResult.topMoves && evalResult.topMoves.length && mode !== 'setup') {
+      if (showEvalDetail) {
         edb.hidden = false;
         edb.textContent = '';
         if (evalResult.separated) {
@@ -1010,6 +1171,14 @@ const AmazonsApp = (() => {
         oppAssistBar.hidden = true;
       }
     }
+    updateEvalBar();
+    // Show post-game review strip when game ends with history
+    const revStrip = $('reviewStrip');
+    if (revStrip) {
+      const canReview = (mode === 'solo' || mode === 'local') && state.winner !== 0 && state.history.length >= 2;
+      revStrip.hidden = !canReview;
+      if (!canReview && $('reviewResults')) $('reviewResults').hidden = true;
+    }
   }
 
   function renderAll() {
@@ -1018,6 +1187,112 @@ const AmazonsApp = (() => {
     renderMoveLog();
     renderControls();
     if (mode === 'study') renderStudyBar();
+  }
+
+  function runPostGameReview() {
+    if (reviewRunning || state.history.length < 2) return;
+    reviewRunning = true;
+    const btn = $('reviewMistakesBtn');
+    const prog = $('reviewProgress');
+    const resBox = $('reviewResults');
+    const closeBtn = $('reviewCloseBtn');
+    if (btn) btn.disabled = true;
+    if (prog) { prog.hidden = false; prog.textContent = `0 / ${state.history.length}`; }
+    if (resBox) resBox.hidden = true;
+
+    const total = state.history.length;
+    const scores = new Array(total + 1).fill(50); // White win%
+    let idx = 0;
+    function step() {
+      const st = E.stateAtPly(state, idx);
+      let wPct = 50;
+      if (st.winner === WHITE) wPct = 100;
+      else if (st.winner === BLACK) wPct = 0;
+      else {
+        try {
+          const ev = AI.evaluatePosition(st, { profile: 'fast', opponentLevel: 6 });
+          const raw = ev ? (Number(ev.winRate) || 50) : 50;
+          wPct = st.turn === WHITE ? raw : (100 - raw);
+        } catch { wPct = 50; }
+      }
+      scores[idx] = Math.max(0, Math.min(100, wPct));
+      idx++;
+      if (prog) prog.textContent = `${Math.min(idx, total)} / ${total}`;
+      if (idx <= total) {
+        setTimeout(step, 8);
+        return;
+      }
+      reviewRunning = false;
+      if (btn) btn.disabled = false;
+      if (prog) prog.hidden = true;
+      if (closeBtn) closeBtn.hidden = false;
+      if (resBox) resBox.hidden = false;
+
+      // Render mini SVG chart
+      const chart = $('reviewChart');
+      if (chart) {
+        chart.textContent = '';
+        chart.appendChild(svgEl('line', { x1: 0, y1: 22, x2: 280, y2: 22, stroke: 'var(--line)', 'stroke-dasharray': '3 3', 'stroke-width': 1 }));
+        const pts = scores.map((sc, i) => {
+          const x = total > 0 ? (i / total) * 276 + 2 : 2;
+          const y = 42 - (sc / 100) * 40;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        chart.appendChild(svgEl('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, points: pts }));
+      }
+
+      // Find top 3 drops for the mover
+      const drops = [];
+      for (let i = 0; i < total; i++) {
+        const moverIsWhite = (i % 2) === 0;
+        const drop = moverIsWhite ? (scores[i] - scores[i + 1]) : (scores[i + 1] - scores[i]);
+        if (drop > 2) {
+          drops.push({ ply: i, notation: state.history[i].notation, drop, side: moverIsWhite ? WHITE : BLACK });
+        }
+      }
+      drops.sort((a, b) => b.drop - a.drop);
+      const top3 = drops.slice(0, 3);
+      const list = $('reviewList');
+      if (list) {
+        list.textContent = '';
+        if (top3.length === 0) {
+          const ok = document.createElement('div');
+          ok.className = 'move-log-empty';
+          ok.textContent = t('reviewNoMistakes');
+          list.appendChild(ok);
+        } else {
+          top3.forEach(item => {
+            const stBefore = E.stateAtPly(state, item.ply);
+            recordMistake({
+              id: `rev_${state.size}_${item.ply}_${item.notation}`,
+              title: `${state.size}×${state.size} · #${item.ply + 1} ${item.notation}`,
+              summary: t('reviewDropLabel', { drop: item.drop.toFixed(1) }),
+              position: E.encodePosition(stBefore),
+              size: state.size,
+              move: item.notation
+            });
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'review-item';
+            const left = document.createElement('span');
+            left.textContent = `#${item.ply + 1} ${item.notation}`;
+            const right = document.createElement('span');
+            right.className = 'review-drop';
+            right.textContent = `-${item.drop.toFixed(1)}%`;
+            row.appendChild(left);
+            row.appendChild(right);
+            row.onclick = () => {
+              viewIndex = item.ply;
+              clearSelection();
+              renderAll();
+              if (evalActive) runEvaluation();
+            };
+            list.appendChild(row);
+          });
+        }
+      }
+    }
+    setTimeout(step, 8);
   }
 
   // ---- Study Mode ----
@@ -1031,7 +1306,7 @@ const AmazonsApp = (() => {
     const tabs = $('studyCatTabs');
     const list = $('studyListContainer');
     const q = ($('studySearchInput').value || '').trim().toLowerCase();
-    const cats = ['all', 'opening', 'pie', 'puzzle'];
+    const cats = ['all', 'opening', 'pie', 'puzzle', 'mistakes'];
     tabs.textContent = '';
     for (const c of cats) {
       const btn = document.createElement('button');
@@ -1043,6 +1318,49 @@ const AmazonsApp = (() => {
     }
 
     list.textContent = '';
+    if (studyCat === 'mistakes') {
+      const mistakes = loadMistakes();
+      if (!mistakes.length) {
+        const empty = document.createElement('div');
+        empty.className = 'move-log-empty';
+        empty.textContent = t('mistakesEmpty');
+        list.appendChild(empty);
+        return;
+      }
+      for (const m of mistakes) {
+        if (q && !String(m.title).toLowerCase().includes(q) && !String(m.summary).toLowerCase().includes(q)) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'menu-item';
+        const st = document.createElement('strong');
+        st.textContent = m.title;
+        const sp = document.createElement('span');
+        sp.textContent = m.summary || '';
+        btn.appendChild(st);
+        btn.appendChild(sp);
+        btn.onclick = () => {
+          $('studyDialog').close();
+          if (m.studyId) {
+            const found = CL.ITEMS.find(it => it.id === m.studyId);
+            if (found) { startStudyItem(found, m.ply || 0); return; }
+          }
+          const s = m.position ? E.decodePosition(m.position) : null;
+          if (s) {
+            closeOnlineSession();
+            stopStudyAuto();
+            state = s;
+            viewIndex = null;
+            mode = 'solo';
+            humanSide = s.turn;
+            clearSelection();
+            renderAll();
+          }
+        };
+        list.appendChild(btn);
+      }
+      return;
+    }
+
     for (const item of CL.ITEMS) {
       if (studyCat !== 'all' && item.category !== studyCat) continue;
       const title = CL.getTitle(item, lang);
@@ -1096,7 +1414,7 @@ const AmazonsApp = (() => {
   function renderStudyBar() {
     if (!studyItem) return;
     $('studyTitle').textContent = CL.getTitle(studyItem, lang);
-    const note = CL.getNote(studyItem, Math.max(0, studyPly - 1), lang) || CL.getSummary(studyItem, lang);
+    const note = studyGuess ? '' : (CL.getNote(studyItem, Math.max(0, studyPly - 1), lang) || CL.getSummary(studyItem, lang));
     $('studyNote').textContent = note;
     $('studyNote').hidden = !note;
 
@@ -1110,6 +1428,7 @@ const AmazonsApp = (() => {
     movesEl.appendChild(startChip);
 
     studyItem.moves.forEach((mStr, idx) => {
+      if (studyGuess && idx >= studyPly) return;
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'move-chip' + (studyPly === idx + 1 ? ' active' : '');
@@ -1119,7 +1438,8 @@ const AmazonsApp = (() => {
     });
 
     $('studyPlayBtn').setAttribute('aria-pressed', String(Boolean(studyAutoTimer)));
-    $('studyEvalBtn').setAttribute('aria-pressed', String(evalActive));
+    $('studyEvalBtn').setAttribute('aria-pressed', String(evalActive && !studyGuess));
+    $('studyEvalBtn').disabled = studyGuess;
     $('studyGuessBtn').setAttribute('aria-pressed', String(studyGuess));
   }
 
@@ -1139,12 +1459,38 @@ const AmazonsApp = (() => {
       $('studyStatus').textContent = t('studyGuessCorrect');
       playTap(460, 0.05);
       goToStudyPly(studyPly + 1);
-    } else {
-      $('studyStatus').textContent = t('studyGuessWrong', { move: studyItem.moves[studyPly] });
-      playTap(180, 0.06);
-      clearSelection();
-      renderBoard();
+      return;
     }
+    // ±3% winrate tolerance: recognize equivalently strong move
+    let isGoodAlt = false;
+    try {
+      const sExp = E.cloneState(studyState);
+      const sAlt = E.cloneState(studyState);
+      if (expected && E.applyMove(sExp, expected) && E.applyMove(sAlt, move)) {
+        const evExp = AI.evaluatePosition(sExp, { profile: 'fast', opponentLevel: 6 });
+        const evAlt = AI.evaluatePosition(sAlt, { profile: 'fast', opponentLevel: 6 });
+        const moverExp = evExp ? (100 - (Number(evExp.winRate) || 50)) : 50;
+        const moverAlt = evAlt ? (100 - (Number(evAlt.winRate) || 50)) : 50;
+        if (moverAlt >= moverExp - 3.0) isGoodAlt = true;
+      }
+    } catch {}
+    if (isGoodAlt) {
+      $('studyStatus').textContent = t('studyGuessGood', { move: studyItem.moves[studyPly] });
+      playTap(430, 0.05);
+      goToStudyPly(studyPly + 1);
+      return;
+    }
+    recordMistake({
+      id: `study_${studyItem.id}_${studyPly}`,
+      studyId: studyItem.id,
+      ply: studyPly,
+      title: `${CL.getTitle(studyItem, lang)} · #${studyPly + 1}`,
+      summary: t('studyGuessWrong', { move: studyItem.moves[studyPly] })
+    });
+    $('studyStatus').textContent = t('studyGuessWrong', { move: studyItem.moves[studyPly] });
+    playTap(180, 0.06);
+    clearSelection();
+    renderBoard();
   }
 
   // ---- P2P Online ----
@@ -1341,6 +1687,19 @@ const AmazonsApp = (() => {
     }
     if (location.hash && location.hash.length > 1) {
       const h = new URLSearchParams(location.hash.slice(1));
+      const studyId = h.get('study');
+      if (studyId) {
+        const found = CL.ITEMS.find(it => it.id === studyId);
+        if (found) {
+          startStudyItem(found, Number(h.get('ply')) || 0);
+          if (h.get('challenge') === '1') {
+            studyGuess = true;
+            $('studyStatus').textContent = t('studyGuessPrompt');
+            renderAll();
+          }
+          return true;
+        }
+      }
       const pos = h.get('pos');
       if (pos) {
         const s = E.decodePosition(pos);
@@ -1389,7 +1748,118 @@ const AmazonsApp = (() => {
     $('hintsToggle').addEventListener('change', e => { prefs.hints = e.target.checked; savePrefs(); renderBoard(); });
     $('themeSelect').addEventListener('change', e => { prefs.theme = e.target.value; savePrefs(); applyTheme(); });
 
+    for (const sw of document.querySelectorAll('#bgThemeSwatches .bg-swatch')) {
+      sw.addEventListener('click', () => {
+        prefs.bgTheme = sw.dataset.bgTheme || 'warm';
+        savePrefs();
+        applyBgTheme(prefs.bgTheme, prefs.bgCustom);
+      });
+    }
+    if ($('bgCustomColor')) {
+      $('bgCustomColor').addEventListener('input', e => {
+        prefs.bgTheme = 'custom';
+        prefs.bgCustom = e.target.value;
+        savePrefs();
+        applyBgTheme('custom', prefs.bgCustom);
+      });
+    }
+
+    if ($('reviewMistakesBtn')) $('reviewMistakesBtn').addEventListener('click', runPostGameReview);
+    if ($('reviewCloseBtn')) $('reviewCloseBtn').addEventListener('click', () => {
+      if ($('reviewResults')) $('reviewResults').hidden = true;
+      $('reviewCloseBtn').hidden = true;
+    });
+
+    if ($('shareChallengeCheck')) {
+      $('shareChallengeCheck').addEventListener('change', () => {
+        const url = buildShareUrl();
+        $('shareUrlText').textContent = url;
+        renderQr($('shareQrBox'), url);
+      });
+    }
+
+    // Pointer drag-to-move for Step 1 queen move (touch offset -30px upward, 1.15x scale)
+    const boardSvgEl = $('boardSvg');
+    if (boardSvgEl) {
+      const cellFromClient = (clientX, clientY) => {
+        const r = boardSvgEl.getBoundingClientRect();
+        if (!r.width || !r.height) return -1;
+        const cur = getActiveState();
+        const size = cur.size;
+        const pad = 26, total = 560, boardPx = total - pad * 2, cell = boardPx / size;
+        const sx = ((clientX - r.left) / r.width) * total;
+        const sy = ((clientY - r.top) / r.height) * total;
+        const sc = Math.floor((sx - pad) / cell);
+        const sr = Math.floor((sy - pad) / cell);
+        if (sr < 0 || sr >= size || sc < 0 || sc >= size) return -1;
+        const flipped = (mode === 'solo' && humanSide === BLACK)
+          || (mode === 'local' && localFlipped)
+          || (mode === 'online' && pvpRole !== 'spectator' && pvpMySide === BLACK);
+        const row = flipped ? (size - 1 - sr) : sr;
+        const col = flipped ? (size - 1 - sc) : sc;
+        return row * size + col;
+      };
+      boardSvgEl.addEventListener('pointerdown', e => {
+        if (mode === 'setup' || !canHumanInteract() || selectedTo >= 0) return;
+        const idx = cellFromClient(e.clientX, e.clientY);
+        if (idx < 0) return;
+        const cur = getActiveState();
+        if (cur.board[idx] !== cur.turn) return;
+        dragState = { from: idx, startX: e.clientX, startY: e.clientY, active: false, suppressClick: false, ghost: null, isTouch: e.pointerType === 'touch' };
+        try { boardSvgEl.setPointerCapture(e.pointerId); } catch {}
+      });
+      boardSvgEl.addEventListener('pointermove', e => {
+        if (!dragState) return;
+        const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
+        if (!dragState.active && Math.hypot(dx, dy) > 8) {
+          dragState.active = true;
+          selectedFrom = dragState.from;
+          selectedTo = -1;
+          renderBoard();
+          const cur = getActiveState();
+          const g = svgEl('circle', {
+            cx: 0, cy: 0, r: ((560 - 52) / cur.size) * 0.42,
+            fill: cur.turn === WHITE ? '#fdfcf7' : '#2b2926',
+            stroke: '#d9a326', 'stroke-width': 3.5, opacity: 0.92,
+            'pointer-events': 'none', class: 'drag-ghost'
+          });
+          boardSvgEl.appendChild(g);
+          dragState.ghost = g;
+        }
+        if (dragState.active && dragState.ghost) {
+          const r = boardSvgEl.getBoundingClientRect();
+          const yOff = dragState.isTouch ? -30 : 0;
+          const sx = ((e.clientX - r.left) / r.width) * 560;
+          const sy = ((e.clientY + yOff - r.top) / r.height) * 560;
+          dragState.ghost.setAttribute('cx', String(sx));
+          dragState.ghost.setAttribute('cy', String(sy));
+        }
+      });
+      const finishDrag = e => {
+        if (!dragState) return;
+        const ds = dragState;
+        dragState = null;
+        if (ds.ghost && ds.ghost.parentNode) ds.ghost.remove();
+        if (!ds.active) return;
+        const yOff = ds.isTouch ? -30 : 0;
+        const dest = cellFromClient(e.clientX, e.clientY + yOff);
+        const cur = getActiveState();
+        if (dest >= 0 && dest !== ds.from && cur.board[dest] === EMPTY && E.isClearRay(cur.board, cur.size, ds.from, dest, -1)) {
+          selectedFrom = ds.from;
+          selectedTo = dest;
+          playTap(380, 0.035);
+          renderBoard();
+          renderStatus();
+          dragState = { suppressClick: true };
+        }
+      };
+      boardSvgEl.addEventListener('pointerup', finishDrag);
+      boardSvgEl.addEventListener('pointercancel', finishDrag);
+    }
+
     $('quickShareBtn').addEventListener('click', () => {
+      if ($('shareChallengeRow')) $('shareChallengeRow').hidden = mode !== 'study' || !studyItem;
+      if ($('shareChallengeCheck')) $('shareChallengeCheck').checked = false;
       const url = buildShareUrl();
       $('shareUrlText').textContent = url;
       renderQr($('shareQrBox'), url);
@@ -1409,7 +1879,7 @@ const AmazonsApp = (() => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
-      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
+      const anyDialogOpen = isAnyDialogOpen();
       if (e.key === '?' && !typing && !anyDialogOpen) {
         e.preventDefault();
         openHelpDialog();
@@ -1756,14 +2226,24 @@ const AmazonsApp = (() => {
       }
     });
     $('studyEvalBtn').addEventListener('click', () => {
+      if (studyGuess) return;
       evalActive = !evalActive;
       if (evalActive) runEvaluation();
       else { clearEval(); renderAll(); }
     });
     $('studyGuessBtn').addEventListener('click', () => {
       studyGuess = !studyGuess;
-      $('studyStatus').textContent = studyGuess ? t('studyGuessPrompt') : '';
-      renderStudyBar();
+      if (studyGuess) {
+        studyPrevEvalActive = evalActive;
+        evalActive = false;
+        clearEval();
+        $('studyStatus').textContent = t('studyGuessPrompt');
+      } else {
+        evalActive = studyPrevEvalActive;
+        $('studyStatus').textContent = '';
+        if (evalActive) runEvaluation();
+      }
+      renderAll();
     });
     $('studyTakeoverBtn').addEventListener('click', () => {
       if (!studyItem || !studyState) return;
@@ -1777,6 +2257,8 @@ const AmazonsApp = (() => {
       if (evalActive) runEvaluation();
     });
     $('studyShareBtn').addEventListener('click', () => {
+      if ($('shareChallengeRow')) $('shareChallengeRow').hidden = false;
+      if ($('shareChallengeCheck')) $('shareChallengeCheck').checked = true;
       const url = buildShareUrl();
       $('shareUrlText').textContent = url;
       renderQr($('shareQrBox'), url);
@@ -1826,8 +2308,21 @@ const AmazonsApp = (() => {
         showToast(t('pvpRulesSent'), e.currentTarget);
       });
     }
-    $('pvpBarCancelBtn').addEventListener('click', () => { $('pvpResignBar').hidden = true; });
-    $('pvpBarResignBtn').addEventListener('click', () => {
+    function disarmPvpResign() {
+      pvpResignArmed = false;
+      clearTimeout(pvpResignTimer);
+      if ($('pvpBarResignBtn')) $('pvpBarResignBtn').textContent = t('pvpResign');
+    }
+    $('pvpBarCancelBtn').addEventListener('click', () => { disarmPvpResign(); $('pvpResignBar').hidden = true; });
+    $('pvpBarResignBtn').addEventListener('click', e => {
+      if (!pvpResignArmed) {
+        pvpResignArmed = true;
+        e.currentTarget.textContent = t('resignConfirm');
+        clearTimeout(pvpResignTimer);
+        pvpResignTimer = setTimeout(disarmPvpResign, 3000);
+        return;
+      }
+      disarmPvpResign();
       $('pvpResignBar').hidden = true;
       if (pvpSession && pvpSession.isConnected()) {
         pvpSession.send({ t: 'resign', matchId: pvpMatchId, side: pvpMySide });

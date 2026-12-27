@@ -77,6 +77,9 @@
     <div class="workspace">
       <section class="board-stage" aria-label="Amazons Board" data-aria="ariaBoard">
         <div id="boardWrap" class="board-wrap">
+          <div id="evalBar" class="eval-bar" hidden aria-hidden="true">
+            <div id="evalBarFill" class="eval-bar-fill"></div>
+          </div>
           <svg id="boardSvg" viewBox="0 0 560 560" role="application" aria-label="Amazons board" data-aria="ariaBoard"></svg>
         </div>
       </section>
@@ -122,6 +125,18 @@
         </div>
 
         <div id="evalDetailBar" class="eval-detail-bar" hidden></div>
+
+        <div id="reviewStrip" class="review-strip" hidden>
+          <div class="review-strip-head">
+            <button id="reviewMistakesBtn" type="button" class="mini-pill" data-text="reviewMistakesBtn">Review top 3 mistakes</button>
+            <span id="reviewProgress" class="review-progress" hidden></span>
+            <button id="reviewCloseBtn" type="button" class="mini-pill" hidden data-text="close">Close</button>
+          </div>
+          <div id="reviewResults" class="review-results" hidden>
+            <svg id="reviewChart" class="review-chart" viewBox="0 0 280 44" aria-hidden="true"></svg>
+            <div id="reviewList" class="review-list"></div>
+          </div>
+        </div>
 
         <div id="moveLog" class="move-log" aria-label="Move history" data-aria="ariaMoveLog"></div>
 
@@ -206,6 +221,96 @@
       </aside>
     </div>
   </main>
+
+  <!-- Help Dialog (first dialog for R111/R168 site.js guard) -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-close" aria-label="Close" data-aria="close">×</button>
+    </form>
+
+    <section class="help-group">
+      <p data-text="rulesText"></p>
+      <p data-text="evalHelpText"></p>
+      <p data-text="evalBarHelpText"></p>
+    </section>
+
+    <section class="help-group prefs-box">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="form-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language" data-aria="language"></select>
+      </div>
+      <div class="form-row">
+        <label for="evalSpeedSelect" data-text="evalSpeedLabel">Evaluation depth</label>
+        <select id="evalSpeedSelect" aria-label="Evaluation depth" data-aria="evalSpeedLabel">
+          <option value="fast" data-text="evalFast">Fast</option>
+          <option value="deep" selected data-text="evalDeep">Deep</option>
+          <option value="ultra" data-text="evalUltra">Max</option>
+        </select>
+      </div>
+      <label class="toggle-row">
+        <span data-text="soundLabel">Sound effects</span>
+        <input id="soundToggle" type="checkbox" checked>
+      </label>
+      <label class="toggle-row">
+        <span data-text="hintsLabel">Highlight legal targets</span>
+        <input id="hintsToggle" type="checkbox" checked>
+      </label>
+      <div class="form-row">
+        <label for="themeSelect" data-text="themeLabel">Board theme</label>
+        <select id="themeSelect">
+          <option value="paper" data-text="themePaper">Warm Paper</option>
+          <option value="sage" data-text="themeSage">Eye-Care Sage</option>
+        </select>
+      </div>
+      <div class="form-row bg-theme-row">
+        <span data-text="bgThemeLabel">Page background</span>
+        <div class="bg-theme-controls">
+          <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" data-aria="bgThemeLabel" aria-label="Page background">
+            <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" data-title="bgThemeWarm" title="Warm ivory" data-aria="bgThemeWarm" aria-label="Warm ivory" aria-checked="true" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" data-title="bgThemeParchment" title="Parchment" data-aria="bgThemeParchment" aria-label="Parchment" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" data-title="bgThemeSage" title="Sage green" data-aria="bgThemeSage" aria-label="Sage green" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" data-title="bgThemeSlate" title="Cool slate" data-aria="bgThemeSlate" aria-label="Cool slate" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" data-title="bgThemeWalnut" title="Study walnut" data-aria="bgThemeWalnut" aria-label="Study walnut" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" data-title="bgThemeCharcoal" title="Midnight charcoal" data-aria="bgThemeCharcoal" aria-label="Midnight charcoal" aria-checked="false" role="radio"></button>
+          </div>
+          <label class="bg-custom-wrap" data-title="bgThemeCustom" title="Custom color">
+            <input id="bgCustomColor" type="color" value="#f4f1e8" data-aria="bgThemeCustom" aria-label="Custom color">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- web:install -->
+    <section class="help-group">
+      <h3 data-text="installTitle">Updates &amp; Offline</h3>
+      <p data-text="updates"></p>
+      <button id="update" type="button" class="small-btn" hidden data-text="checkUpdate">Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <p id="updateStatus" class="inline-status" role="status"></p>
+      <a id="offline" class="small-btn" href="./offline.html" download="amazons.html" data-text="download">Download offline HTML</a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <p><span data-text="pastCurrent">Current version</span>: <strong id="activeVersion" dir="ltr"></strong></p>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" class="inline-status" hidden></p>
+        <div id="pastVersions"></div>
+        <button id="allVersions" type="button" class="small-btn" hidden data-text="pastAll">Show all versions</button>
+      </details>
+    </section>
+    <!-- /web:install -->
+
+    <footer class="help-foot">
+      <div class="help-foot-meta">
+        <a href="./LICENSE" dir="ltr">MIT License</a>
+        <span>·</span>
+        <span dir="ltr">by TaiOne</span>
+      </div>
+      <a id="otherApps" class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps" data-aria="otherAppsAria" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
 
   <!-- Modes Menu Dialog -->
   <dialog id="menuDialog" aria-labelledby="menuTitle">
@@ -380,6 +485,10 @@
         <button id="shareCopyLinkBtn" type="button" class="small-btn" data-text="copyLink">Copy link</button>
         <button id="shareCopyRecordBtn" type="button" class="small-btn" data-text="copyRecord">Copy record</button>
       </div>
+      <label id="shareChallengeRow" class="toggle-row share-challenge-row" hidden>
+        <span data-text="shareChallengeLabel">Share as challenge (hide solution)</span>
+        <input id="shareChallengeCheck" type="checkbox">
+      </label>
     </div>
     <div class="dialog-section">
       <button id="modeIoBtn" type="button" class="menu-item">
@@ -387,79 +496,6 @@
         <span data-text="ioDesc">Export, download .txt, or paste record to import</span>
       </button>
     </div>
-  </dialog>
-
-  <!-- Help Dialog -->
-  <dialog id="helpDialog" aria-labelledby="guide">
-    <form method="dialog" class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="submit" class="icon-close" aria-label="Close" data-aria="close">×</button>
-    </form>
-
-    <section class="help-group">
-      <p data-text="rulesText"></p>
-      <p data-text="evalHelpText"></p>
-    </section>
-
-    <section class="help-group prefs-box">
-      <h3 data-text="prefsTitle">Preferences</h3>
-      <div class="form-row">
-        <label for="language" data-text="language">Language</label>
-        <select id="language" aria-label="Language" data-aria="language"></select>
-      </div>
-      <div class="form-row">
-        <label for="evalSpeedSelect" data-text="evalSpeedLabel">Evaluation depth</label>
-        <select id="evalSpeedSelect" aria-label="Evaluation depth" data-aria="evalSpeedLabel">
-          <option value="fast" data-text="evalFast">Fast</option>
-          <option value="deep" selected data-text="evalDeep">Deep</option>
-          <option value="ultra" data-text="evalUltra">Max</option>
-        </select>
-      </div>
-      <label class="toggle-row">
-        <span data-text="soundLabel">Sound effects</span>
-        <input id="soundToggle" type="checkbox" checked>
-      </label>
-      <label class="toggle-row">
-        <span data-text="hintsLabel">Highlight legal targets</span>
-        <input id="hintsToggle" type="checkbox" checked>
-      </label>
-      <div class="form-row">
-        <label for="themeSelect" data-text="themeLabel">Board theme</label>
-        <select id="themeSelect">
-          <option value="paper" data-text="themePaper">Warm Paper</option>
-          <option value="sage" data-text="themeSage">Eye-Care Sage</option>
-        </select>
-      </div>
-    </section>
-
-    <!-- web:install -->
-    <section class="help-group">
-      <h3 data-text="installTitle">Updates &amp; Offline</h3>
-      <p data-text="updates"></p>
-      <button id="update" type="button" class="small-btn" hidden data-text="checkUpdate">Check for updates and install</button>
-      <p data-text="browserUpdates"></p>
-      <p id="updateStatus" class="inline-status" role="status"></p>
-      <a id="offline" class="small-btn" href="./offline.html" download="amazons.html" data-text="download">Download offline HTML</a>
-      <p data-text="downloadHelp"></p>
-      <details id="versions">
-        <summary data-text="pastTitle">Version history</summary>
-        <p><span data-text="pastCurrent">Current version</span>: <strong id="activeVersion" dir="ltr"></strong></p>
-        <p data-text="pastHint"></p>
-        <p id="versionNotice" class="inline-status" hidden></p>
-        <div id="pastVersions"></div>
-        <button id="allVersions" type="button" class="small-btn" hidden data-text="pastAll">Show all versions</button>
-      </details>
-    </section>
-    <!-- /web:install -->
-
-    <footer class="help-foot">
-      <div class="help-foot-meta">
-        <a href="./LICENSE" dir="ltr">MIT License</a>
-        <span>·</span>
-        <span dir="ltr">by TaiOne</span>
-      </div>
-      <a id="otherApps" class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps" data-aria="otherAppsAria" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
-    </footer>
   </dialog>
 
   <div id="fatalNotice" class="fatal-notice" role="alert" hidden>
