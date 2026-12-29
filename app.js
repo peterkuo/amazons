@@ -629,13 +629,21 @@ const AmazonsApp = (() => {
     }, 30);
   }
 
-  function triggerAiIfNeeded() {
+  function cancelAiTurn() {
     clearTimeout(aiTimer);
+    aiTimer = null;
+    aiThinking = false;
+  }
+
+  function triggerAiIfNeeded() {
+    cancelAiTurn();
     if (mode !== 'solo' || viewIndex !== null || state.winner !== 0) return;
     if (state.turn === humanSide) return;
     aiThinking = true;
     renderStatus();
-    aiTimer = setTimeout(() => {
+    const scheduledGame = state;
+    const timer = aiTimer = setTimeout(() => {
+      if (aiTimer !== timer || state !== scheduledGame || mode !== 'solo' || viewIndex !== null || state.winner !== 0 || state.turn === humanSide) return;
       const res = AI.chooseMove(state, aiLevel);
       aiThinking = false;
       if (res && res.move) {
@@ -1384,6 +1392,7 @@ const AmazonsApp = (() => {
   }
 
   function startStudyItem(item, initialPly = 0) {
+    cancelAiTurn();
     stopStudyAuto();
     mode = 'study';
     studyItem = item;
@@ -1662,6 +1671,7 @@ const AmazonsApp = (() => {
   }
 
   function closeOnlineSession() {
+    cancelAiTurn();
     if (pvpSession) {
       pvpSession.close();
       pvpSession = null;

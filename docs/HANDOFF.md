@@ -88,3 +88,7 @@
 ## 已知限制與下一步
 - P2P 連線對戰依賴網際網路與 PeerJS Cloud 信令伺服器；離線單檔 `offline.html` 不包含 P2P 連線模組。
 - 後續維護依 `webapp-kit` 規範先取鎖並執行 `node tools/check.mjs amazons`。
+
+## v005 回歸檢查
+
+切桌時撤銷單人 AI，防止舊局干預新局。R252 檢查局面與控制權，保留正常單人回合。
