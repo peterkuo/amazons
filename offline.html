@@ -1325,6 +1325,66 @@ dialog::backdrop {
   }
 }
 
+/* Desktop 2-column R107 full-bleed board layout */
+@media (min-width: 861px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  main.layout {
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(304px, 340px);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px 16px;
+    align-items: stretch;
+  }
+  .workspace { display: contents; }
+  .board-stage {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: 100%;
+    min-height: 0;
+    padding: 10px;
+  }
+  .board-wrap {
+    width: auto;
+    height: 100%;
+    max-width: min(100%, calc(100dvh - 40px));
+    max-height: calc(100dvh - 40px);
+    aspect-ratio: 1 / 1;
+  }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .top-controls { width: 100%; }
+  #levelSelect { flex: 1 1 auto; min-width: 0; }
+  .side-panel {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .move-log {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -1594,7 +1654,7 @@ SOFTWARE.</pre></details>
         <span>·</span>
         <span dir="ltr">by TaiOne</span>
       </div>
-      <a id="otherApps" class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps" data-aria="otherAppsAria" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
+      <a id="moreApps" class="other-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps" data-aria="otherAppsAria" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
 
@@ -1794,7 +1854,7 @@ SOFTWARE.</pre></details>
   </div>
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v005';
+const RELEASE = 'v006';
 </script>
 <script>
 'use strict';
@@ -8399,6 +8459,11 @@ const AmazonsApp = (() => {
 
   // Audio context (synthesized subtle wood tap, no silent audio)
   let audioCtx = null;
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
+    if (!audioCtx || audioCtx.state === 'closed') return;
+    audioCtx.close().catch(() => {});
+    audioCtx = null;
+  });
 
   const $ = id => document.getElementById(id);
 
@@ -10242,7 +10307,7 @@ const AmazonsApp = (() => {
       startStudyItem(snap.item, snap.ply);
     });
 
-    $('undoBtn').addEventListener('click', () => {
+    function performUndo() {
       if (mode === 'online' && pvpSession) {
         pvpSession.send({ t: 'undo_req', matchId: pvpMatchId });
         showToast(t('pvpUndoSent'), $('undoBtn'));
@@ -10261,6 +10326,32 @@ const AmazonsApp = (() => {
       saveGameState();
       renderAll();
       if (evalActive) runEvaluation();
+  }
+  $('undoBtn').addEventListener('click', () => {
+    if (mode !== 'local') return performUndo();
+    if ($('localUndo') || $('undoBtn').disabled) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'localUndo';
+    const question = document.createElement('p');
+    question.textContent = t('pvpUndoReq');
+    dialog.setAttribute('aria-label', question.textContent);
+    dialog.append(question);
+    for (const key of ['pvpDecline', 'pvpAccept']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'small-btn';
+      button.textContent = t(key);
+      button.addEventListener('click', () => {
+        if (!dialog.open) return;
+        dialog.close();
+        dialog.remove();
+        if (key === 'pvpAccept') performUndo();
+      });
+      dialog.append(button);
+    }
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
     });
 
     $('redoBtn').addEventListener('click', () => {

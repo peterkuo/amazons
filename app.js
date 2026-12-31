@@ -105,6 +105,11 @@ const AmazonsApp = (() => {
 
   // Audio context (synthesized subtle wood tap, no silent audio)
   let audioCtx = null;
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
+    if (!audioCtx || audioCtx.state === 'closed') return;
+    audioCtx.close().catch(() => {});
+    audioCtx = null;
+  });
 
   const $ = id => document.getElementById(id);
 
@@ -1948,7 +1953,7 @@ const AmazonsApp = (() => {
       startStudyItem(snap.item, snap.ply);
     });
 
-    $('undoBtn').addEventListener('click', () => {
+    function performUndo() {
       if (mode === 'online' && pvpSession) {
         pvpSession.send({ t: 'undo_req', matchId: pvpMatchId });
         showToast(t('pvpUndoSent'), $('undoBtn'));
@@ -1967,6 +1972,32 @@ const AmazonsApp = (() => {
       saveGameState();
       renderAll();
       if (evalActive) runEvaluation();
+  }
+  $('undoBtn').addEventListener('click', () => {
+    if (mode !== 'local') return performUndo();
+    if ($('localUndo') || $('undoBtn').disabled) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'localUndo';
+    const question = document.createElement('p');
+    question.textContent = t('pvpUndoReq');
+    dialog.setAttribute('aria-label', question.textContent);
+    dialog.append(question);
+    for (const key of ['pvpDecline', 'pvpAccept']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'small-btn';
+      button.textContent = t(key);
+      button.addEventListener('click', () => {
+        if (!dialog.open) return;
+        dialog.close();
+        dialog.remove();
+        if (key === 'pvpAccept') performUndo();
+      });
+      dialog.append(button);
+    }
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
     });
 
     $('redoBtn').addEventListener('click', () => {
