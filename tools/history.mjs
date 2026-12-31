@@ -26,7 +26,7 @@ function enableDownload() {
 }
 
 export function fixedHTML(html, version, license) {
-  const sanitized = html.replace(/<a id="(?:otherApps|moreApps)" class="other-apps-link" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps" data-aria="otherAppsAria" aria-label="[^"]+">[^<]*<\/a>/g, '');
+  const sanitized = html.replace(/<a id="(?:otherApps|moreApps)" class="other-apps-link" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps" data-aria="otherAppsAria" aria-label="[^"]+">[^<]*<\/a>/g, '').replace(/<a\b[^>]*id="feedback"[^>]*href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/[^"]*"[^>]*>[^<]*<\/a>/g, '');
   if (!/^v\d{3,}$/.test(version) || !html.includes("const RELEASE = '"+version+"';") ||
       !html.includes('<head>') || !html.includes('</body>') ||
       !license.trim() || !html.includes(license.trim().replaceAll('&','&amp;').replaceAll('<','&lt;')) ||
